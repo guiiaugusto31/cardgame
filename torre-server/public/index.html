@@ -560,6 +560,10 @@ body .ib img.aci.mi{width:46px;height:46px;margin:-11px 0 -11px -14px;filter:dro
 .vols input[type=range]{width:100%;accent-color:#e7b84a;height:22px;cursor:pointer;margin:0}
 .vols input:disabled{opacity:.35;cursor:default}
 .idt .vols{grid-column:1/-1}
+
+/* opções no menu inicial */
+.idt .optb{grid-column:1/-1;justify-self:center;width:auto;padding:8px 22px;font-size:14px;margin-top:4px}
+.center.menu.idt{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -1072,7 +1076,7 @@ function dailyMenu(){const r=dRec();
  show(`<div class="center"><h2>📅 Run diária</h2><p class="tag">Semente de hoje: ${dSeed()}</p><p class="tag" style="max-width:520px">Todos os jogadores enfrentam as mesmas portas, inimigos, recompensas e eventos. Escolha o herói e vá o mais longe que puder.</p>
  <p>${r.best?`Melhor hoje: ${r.best.score} pts (Cap. ${r.best.ch})`:'Ainda não jogada hoje.'}</p><p class="tag" style="max-width:520px">Pontos: capítulo, episódios, ouro, relíquias e bônus de vitória. Placar só neste aparelho.</p>
  <div class="row">${Object.keys(CLS).map(k=>`<div style="background:#161a2b;border:2px solid #6a58c8;border-radius:12px;padding:16px;width:200px;cursor:pointer" onclick="newRun('${k}',null,null,true)">
- <div style="font-size:54px">${CLS[k].e}</div><h3>${CLS[k].n}</h3><p class="tag">Veio: ${CLS[k].v}</p><p class="tag">❤️ ${CLS[k].hp} HP<br>${CLS[k].d}</p></div>`).join('')}</div><button class="btn" onclick="title()">Voltar</button></div>`);}
+ <div style="font-size:54px">${CLS[k].e}</div><h3>${CLS[k].n}</h3><p class="tag">Veio: ${CLS[k].v}</p><p class="tag">❤️ ${CLS[k].hp} HP<br>${CLS[k].d}</p></div>`).join('')}</div><button class="btn" onclick="window.title()">Voltar</button></div>`);}
 
 /* ===== personagens ===== */
 const PJ={load(){try{const o=JSON.parse(lsGet('torre_chars'));if(o&&Array.isArray(o.list))return o;}catch(e){}return{list:[],sel:null};},
@@ -1092,7 +1096,7 @@ function pjWin(){const o=PJ.load(),c=o.list.find(x=>x.id===G.pj);if(c){c.wins=(c
  show(`<div class="center"><h1 class="big" style="color:#ffd34d">VITÓRIA!</h1><p>Você atravessou todos os capítulos da masmorra!</p><p class="tag" style="max-width:460px">Seu personagem concluiu a campanha! A evolução fica salva para o PvP.</p><p class="tag">Baralho final: ${G.deck.length} cartas · Relíquias: ${G.relics.length}</p><button class="btn gold" onclick="pjMenu()">Voltar aos personagens</button></div>`);}
 function pjMenu(){const o=PJ.load();G=null;RNG=null;closeModal();
  show(`<div class="center"><h2>👤 Personagens</h2><p class="tag" style="max-width:520px">Crie personagens para a campanha. Cada um guarda o próprio progresso e a evolução, e o selecionado joga o PvP com ranking próprio.</p>
- <div class="row" style="align-items:stretch">${o.list.map(c=>pjCard(c,o.sel===c.id)).join('')}${o.list.length<8?`<div style="background:#161a2b;border:2px dashed #6a58c8;border-radius:12px;padding:16px;width:210px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="pjNew()"><div style="font-size:54px">➕</div><h3>Novo personagem</h3></div>`:''}</div><button class="btn" onclick="title()">Voltar</button></div>`);}
+ <div class="row" style="align-items:stretch">${o.list.map(c=>pjCard(c,o.sel===c.id)).join('')}${o.list.length<8?`<div style="background:#161a2b;border:2px dashed #6a58c8;border-radius:12px;padding:16px;width:210px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="pjNew()"><div style="font-size:54px">➕</div><h3>Novo personagem</h3></div>`:''}</div><button class="btn" onclick="window.title()">Voltar</button></div>`);}
 function pjCard(c,sel){const r=c.run,ev=pjEvoTxt(c);
  return `<div style="background:#161a2b;border:2px solid ${sel?'#e0a82e':'#6a58c8'};border-radius:12px;padding:16px;width:210px;display:flex;flex-direction:column;gap:6px;align-items:center"><div style="font-size:48px">${c.nocls?'🎓':CLS[c.k].e}</div><h3>${c.name}</h3><p class="tag">${c.nocls?'Aprendiz (sem classe)':CLS[c.k].n}</p>${c.nocls?'':`<p class="tag">Veio: ${CLS[c.k].v}</p>`}${ev?`<p class="tag">Evolução: ${ev}</p>`:'<p class="tag">Sem evolução</p>'}${c.wins?`<p class="tag">Vitórias: ${c.wins}</p>`:''}${c.best?`<p class="tag">Melhor: Cap. ${c.best}</p>`:''}
  <button class="btn gold sm" onclick="pjPlay('${c.id}')">${r?`Continuar (Cap. ${r.ch+1}, ep. ${Math.min(r.room+1,CH[r.ch].len)})`:'Começar campanha'}</button><button class="btn sm ${sel?'gold':''}" onclick="pjSel('${c.id}')">${sel?'✅ Selecionado':'Selecionar'}</button><button class="btn sm" onclick="pjDelAsk('${c.id}')">🗑 Apagar</button></div>`;}
@@ -1355,8 +1359,8 @@ function sceneURI(ch){if(SCN[ch])return SCN[ch];let s=ch*977+13;const R=()=>{s=(
 function soundBtn(){return `<button class="btn sm" onclick="toggleSound()">🔊 ${MUTE?'Som: desligado':'Som: ligado'}</button> <button class="btn sm" onclick="toggleMusic()">🎵 ${MUS.on?'Música: ligada':'Música: desligada'}</button>
 <div class="vols"><label><span>🔊 Efeitos</span><input type="range" min="0" max="100" step="5" value="${VOL.sfx}" oninput="setVol('sfx',this.value)" onchange="setVol('sfx',this.value,1)"${MUTE?' disabled':''}><b class="vn-sfx">${VOL.sfx}%</b></label>
 <label><span>🎵 Música</span><input type="range" min="0" max="100" step="5" value="${VOL.mus}" oninput="setVol('mus',this.value)" onchange="setVol('mus',this.value,1)"${MUS.on?'':' disabled'}><b class="vn-mus">${VOL.mus}%</b></label></div>`;}
-function toggleMusic(){MUS.on=!MUS.on;try{localStorage.setItem('torre_mus',MUS.on?'1':'0');}catch(e){}MUS.sync();if(G)gameMenu();else title();}
-function toggleSound(){MUTE=!MUTE;try{localStorage.setItem('torre_mute',MUTE?'1':'0');}catch(e){}MUS.sync();if(G)gameMenu();else title();}
+function toggleMusic(){MUS.on=!MUS.on;try{localStorage.setItem('torre_mus',MUS.on?'1':'0');}catch(e){}MUS.sync();if(G)gameMenu();else optMenu();}
+function toggleSound(){MUTE=!MUTE;try{localStorage.setItem('torre_mute',MUTE?'1':'0');}catch(e){}MUS.sync();if(G)gameMenu();else optMenu();}
 function title(){G=null;closeModal();const b=best();
  show(`<div class="center menu idt"><img class="idemb" alt="" src="${ART.id_emblem}"><img class="idlogo" alt="Masmorra dos Ecos" src="${ART.id_logo}"><p class="tag" style="max-width:520px">Atravesse a masmorra, escolha seus caminhos e derrote o chefe de cada capítulo.</p><img class="iddiv" alt="" src="${ART.id_div}"><p class="tag">Só as fontes curam.</p>
  <p class="tag"><span>Melhor: ${b.ch?'Cap. '+b.ch:'—'}</span> · <span>Vitórias: ${b.wins}</span></p>
@@ -1364,9 +1368,10 @@ function title(){G=null;closeModal();const b=best();
  <button class="btn mbtn" onclick="dailyMenu()">📅 Run diária</button>
  <button class="btn mbtn" onclick="olMenu()">🌐 Online</button>
  <button class="btn mbtn" onclick="howTo()">📖 Como jogar</button>
- <div><p class="tag">Idioma</p><div class="langs">${langBtns()}</div></div><div>${soundBtn()}</div></div>`,'bg_menu');}
+ <button class="btn optb" onclick="optMenu()">⚙️ Opções</button></div>`,'bg_menu');}
+function optMenu(){modal(`<h2>Opções</h2><div><p class="tag">Idioma</p><div class="langs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${langBtns()}</div></div><div>${soundBtn()}</div><button class="btn gold" style="width:240px" onclick="closeModal()">Fechar</button>`);$('#modal').dataset.menu='opt';}
 function heroSelect(){show(`<div class="center"><h2>Escolha seu herói</h2><div class="row">${Object.keys(CLS).map(k=>`<div style="background:#161a2b;border:2px solid #6a58c8;border-radius:12px;padding:16px;width:200px;cursor:pointer" onclick="newRun('${k}')">
- <div style="font-size:54px">${CLS[k].e}</div><h3>${CLS[k].n}</h3><p class="tag">Veio: ${CLS[k].v}</p><p class="tag">❤️ ${CLS[k].hp} HP<br>${CLS[k].d}</p></div>`).join('')}</div><button class="btn" onclick="title()">Voltar</button></div>`);}
+ <div style="font-size:54px">${CLS[k].e}</div><h3>${CLS[k].n}</h3><p class="tag">Veio: ${CLS[k].v}</p><p class="tag">❤️ ${CLS[k].hp} HP<br>${CLS[k].d}</p></div>`).join('')}</div><button class="btn" onclick="window.title()">Voltar</button></div>`);}
 function howTo(){const was=$('#modal').dataset.menu;modal(`<h2>Como jogar</h2><div style="max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left"><p>Cada turno você tem 3 de Energia para jogar cartas. Clique numa carta para usá-la (em ataques com vários inimigos, escolha o alvo).</p><p>Acima de cada inimigo aparece a sua próxima ação: ⚔️ dano, 🛡️ escudo, 💪 força. O Escudo bloqueia dano e some no início do seu turno.</p><p>Fraqueza reduz o dano causado em 25%. Vulnerável aumenta o dano recebido em 50%.</p><p>Cada escolha de caminho é um episódio: monstros, hordas, mini-chefes, tesouros, mercadores, fontes ou escadas.</p><p>A vida só se recupera nas fontes. Ao derrotar o chefe do capítulo você bebe de uma fonte especial: cura total e +8 HP máximo.</p></div><button class="btn" onclick="${G?'gameMenu()':'closeModal()'}">Fechar</button>`);}
 function gameMenu(){const m=$('#modal');modal(`<h2>Menu</h2><button class="btn gold mbtn" style="width:280px" onclick="closeModal()">Continuar jogo</button>
  <div><p class="tag">Idioma</p><div class="langs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${langBtns()}</div></div><div>${soundBtn()}</div>
@@ -1774,10 +1779,10 @@ function pickCard(id){G.deck.push({id,u:false});G.rw.picked=true;snd(800,.1,'tri
 function takeRelic(){gainRelic(G.rw.relic);G.rw.rtaken=true;snd(900,.2,'triangle');showReward();}
 function defeat(){if(!G||!G.c)return;sfx('lose');if(G.tut)return tutLose();saveBest(false);G.c=null;if(G.mp){olSend({t:'dead'});return spectate();}
  if(G.pj)return pjDefeat();
- show(`<div class="center"><h1 class="big" style="color:#c0392b">DERROTA</h1><p>Você caiu no Capítulo ${G.ch+1}, episódio ${G.room+1}.</p>${dEnd(false)}<button class="btn gold" onclick="title()">Nova jornada</button></div>`);}
+ show(`<div class="center"><h1 class="big" style="color:#c0392b">DERROTA</h1><p>Você caiu no Capítulo ${G.ch+1}, episódio ${G.room+1}.</p>${dEnd(false)}<button class="btn gold" onclick="window.title()">Nova jornada</button></div>`);}
 function victory(){G.c=null;if(G.mp)olSend({t:'done',ch:G.ch});
  if(G.pj){pjWin();return;}
- show(`<div class="center"><h1 class="big" style="color:#ffd34d">VITÓRIA!</h1><p>Você atravessou todos os capítulos da masmorra!</p><p class="tag">Baralho final: ${G.deck.length} cartas · Relíquias: ${G.relics.length}</p>${dEnd(true)}<button class="btn gold" onclick="title()">Jogar de novo</button></div>`);}
+ show(`<div class="center"><h1 class="big" style="color:#ffd34d">VITÓRIA!</h1><p>Você atravessou todos os capítulos da masmorra!</p><p class="tag">Baralho final: ${G.deck.length} cartas · Relíquias: ${G.relics.length}</p>${dEnd(true)}<button class="btn gold" onclick="window.title()">Jogar de novo</button></div>`);}
 
 /* ===================== ONLINE (salas, campanha cooperativa) ===================== */
 const OL={ws:null,me:null,room:null,view:'',list:null,connecting:false};
@@ -2630,6 +2635,8 @@ const D=[
 ['🔊 Efeitos','🔊 Effects','🔊 Эффекты','🔊 効果音'],
 ['🎵 Música','🎵 Music','🎵 Музыка','🎵 音楽'],
 ['Efeitos','Effects','Эффекты','効果音'],
+['⚙️ Opções','⚙️ Options','⚙️ Настройки','⚙️ 設定'],
+['Opções','Options','Настройки','設定'],
 ['Ataque','Attack','Атака','アタック'],['Habilidade','Skill','Навык','スキル'],['Poder','Power','Сила духа','パワー'],
 ['Dano = seu Escudo.','Damage = your Block.','Наносит урон, равный вашему щиту.','自分のシールドと同じダメージを与える。'],
 ['Causa {1} de dano.','Deal {1} damage.','Наносит {1} урона.','{1}ダメージを与える。'],
@@ -2732,7 +2739,7 @@ function trAll(){[document.getElementById('top'),document.getElementById('screen
 let _busy=false;
 const _mo=new MutationObserver(ms=>{if(_busy)return;_busy=true;try{ms.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(trNode);else if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trNode(m.target);});}finally{_busy=false;}});
 function startI18n(){['top','screen','modal'].forEach(id=>_mo.observe(document.getElementById(id),{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['title']}));trAll();}
-function setLang(l){LANG=l;try{localStorage.setItem('torre_lang',l);}catch(e){}_busy=true;trAll();_busy=false;if(!G)title();else updMenuModal();}
+function setLang(l){LANG=l;try{localStorage.setItem('torre_lang',l);}catch(e){}_busy=true;trAll();_busy=false;if(!G){const o=$('#modal').dataset.menu==='opt';title();if(o)optMenu();}else updMenuModal();}
 const T=s=>tx(s);
 
 /* celular: segurar uma carta amplia; computador: teclado */
