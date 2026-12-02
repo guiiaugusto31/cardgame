@@ -43,7 +43,8 @@ function checkEnd(r){if(!r.started)return;const ms=[...r.members.values()];
 const DUEL=require('./duel.js');const {CLS:HCLS,EVO:HEVO}=require('./cards.js');const HR=h=>HCLS[h]?h:'g';
 const S=c=>{const P=DB.players[c.tok];return (c.ch&&P.chars&&P.chars[c.ch])||P;};
 const HE=(c,h)=>{const s=S(c);return s.k&&HCLS[s.k]?s.k:HR(h);};
-const queue=[];const matches=new Set();
+const queue=[];const matches=new Set();const priv=new Map();
+const privDrop=c=>{if(c.pcode){const E=priv.get(c.pcode);if(E&&E.c===c)priv.delete(c.pcode);c.pcode=null;}};
 const Kf=P=>((P.wins||0)+(P.losses||0)+(P.draws||0))<10?40:24;
 function mSend(M,fn){M.pl.forEach((x,i)=>send(x.c.ws,fn(i)));}
 function startDraft(M){M.round=0;nextDraft(M);}
@@ -54,6 +55,7 @@ function startDuel(M){M.phase='duel';M.D=DUEL.newDuel(M.pl[0],M.pl[1]);pushDuel(
 function pushDuel(M){if(M.D.over)return finish(M,M.D.winner,M.D.timeout?'timeout':'ko');mSend(M,i=>({t:'duel',v:DUEL.view(M.D,i)}));}
 function finish(M,win,reason){if(M.phase==='end')return;M.phase='end';matches.delete(M);
  if(M.T){M.pl.forEach((x,i)=>{x.c.match=null;const o=M.pl[1-i];send(x.c.ws,{t:'duelend',tour:true,win:win===-1?.5:win===i?1:0,delta:0,elo:S(x.c).elo,reason,op:{name:S(o.c).name,elo:S(o.c).elo}});});return tourAdvance(M.T,M,win);}
+ if(M.priv){M.pl.forEach((x,i)=>{x.c.match=null;const o=M.pl[1-i];send(x.c.ws,{t:'duelend',priv:true,win:win===-1?.5:win===i?1:0,delta:0,elo:S(x.c).elo,reason,op:{name:S(o.c).name,elo:S(o.c).elo}});});return;}
  const [a,b]=M.pl;const Pa=S(a.c),Pb=S(b.c);const Ea=1/(1+Math.pow(10,(Pb.elo-Pa.elo)/400));
  const Sa=win===0?1:win===1?0:.5;const da=Math.round(Kf(Pa)*(Sa-Ea)),db=Math.round(Kf(Pb)*((1-Sa)-(1-Ea)));
  const oa=Pa.elo,ob=Pb.elo;Pa.elo=Math.max(0,Pa.elo+da);Pb.elo=Math.max(0,Pb.elo+db);
@@ -163,7 +165,17 @@ wss.on('connection',ws=>{
   if(m.t==='rank'){const list=[];Object.values(DB.players).forEach(x=>{const cs=Object.values(x.chars||{});if(cs.length)cs.forEach(q=>list.push({name:q.name,k:q.k,evo:(q.evo&&q.evo.t)||0,elo:q.elo,wins:q.wins,losses:q.losses,camp:{best:q.best||0},owner:x.name}));else if(x.name)list.push({name:x.name,elo:x.elo,wins:x.wins,losses:x.losses,camp:x.camp});});
    list.sort((a,b)=>b.elo-a.elo);send(ws,{t:'rank',list:list.slice(0,30)});return;}
   if(typeof m.t==='string'&&m.t[0]==='t'&&m.t!=='t'&&tourMsg(c,m,ws))return;
-  if(m.t==='queue'){if(c.room||c.match||c.tour||queue.some(q=>q.c===c))return;queue.push({c,hero:HE(c,m.hero),evo:S(c).evo,since:Date.now()});send(ws,{t:'queued'});return;}
+  if(m.t==='pcreate'){if(c.room||c.match||c.tour||queue.some(q=>q.c===c))return;privDrop(c);let code;do{code=newCode();}while(priv.has(code)||tours.has(code));
+   priv.set(code,{c,hero:HE(c,m.hero),evo:S(c).evo});c.pcode=code;send(ws,{t:'pcreated',code});return;}
+  if(m.t==='pcancel'){privDrop(c);send(ws,{t:'pcanceled'});return;}
+  if(m.t==='pjoin'){const code=String(m.code||'').toUpperCase().trim();const E=priv.get(code);
+   if(!E||!clients.has(E.c.ws)){send(ws,{t:'perr',e:'Sala privada não encontrada.'});return;}
+   if(E.c===c||E.c.tok===c.tok){send(ws,{t:'perr',e:'Você não pode entrar na sua própria sala.'});return;}
+   if(c.room||c.match||c.tour||queue.some(q=>q.c===c)||E.c.match){send(ws,{t:'perr',e:'Não foi possível entrar agora.'});return;}
+   priv.delete(code);E.c.pcode=null;privDrop(c);
+   const M={id:nextId++,phase:'draft',priv:true,pl:[{c:E.c,hero:E.hero,evo:E.evo,picks:[]},{c,hero:HE(c,m.hero),evo:S(c).evo,picks:[]}]};matches.add(M);E.c.match=M;c.match=M;
+   M.pl.forEach((x,k)=>{const o=M.pl[1-k];const Po=S(o.c);send(x.c.ws,{t:'match',you:k,hero:x.hero,priv:true,op:{name:Po.name,elo:Po.elo,hero:o.hero,evo:o.evo}});});startDraft(M);return;}
+  if(m.t==='queue'){if(c.room||c.match||c.tour||c.pcode||queue.some(q=>q.c===c))return;queue.push({c,hero:HE(c,m.hero),evo:S(c).evo,since:Date.now()});send(ws,{t:'queued'});return;}
   if(m.t==='unqueue'){const k=queue.findIndex(q=>q.c===c);if(k>=0)queue.splice(k,1);send(ws,{t:'unqueued'});return;}
   if(c.match){const M=c.match,idx=M.pl.findIndex(x=>x.c===c),x=M.pl[idx];
    if(m.t==='pick'&&M.phase==='draft')doPick(M,x,m.i);
@@ -206,7 +218,7 @@ wss.on('connection',ws=>{
   if(m.t==='dead'&&me.state==='play'){encLeave(r,me,c.id);me.state='dead';me.hp=0;releaseGates(r);bcast(r);checkEnd(r);return;}
   if(m.t==='done'&&me.state==='play'){if(me.ch<5||(me.adv||0)<10||Date.now()-(r.t0||0)<90000)return;me.state='done';releaseGates(r);P.camp.wins++;P.camp.best=Math.max(P.camp.best,me.ch+1);touch();bcast(r);checkEnd(r);return;}
  });
- ws.on('close',()=>{clients.delete(ws);tourDrop(c);{const k=queue.findIndex(q=>q.c===c);if(k>=0)queue.splice(k,1);if(c.match){const M=c.match,idx=M.pl.findIndex(x=>x.c===c);finish(M,1-idx,'forfeit');}}const r=c.room&&rooms.get(c.room);
+ ws.on('close',()=>{clients.delete(ws);tourDrop(c);privDrop(c);{const k=queue.findIndex(q=>q.c===c);if(k>=0)queue.splice(k,1);if(c.match){const M=c.match,idx=M.pl.findIndex(x=>x.c===c);finish(M,1-idx,'forfeit');}}const r=c.room&&rooms.get(c.room);
   if(r&&r.started){const me=r.members.get(c.id);if(me&&me.state==='play'){encLeave(r,me,c.id);me.state='dead';me.hp=0;}c.room=null;releaseGates(r);if(r.host===c.id){r.host=[...r.members.keys()].find(k=>k!==c.id)||r.host;}
    const alive=[...r.members.values()].filter(x=>x.ws.readyState===1);if(!alive.length){rooms.delete(r.code);return;}bcast(r);checkEnd(r);}
   else leave(c);});

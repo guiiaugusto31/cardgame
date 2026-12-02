@@ -893,6 +893,8 @@ body[data-cls=g] #top{--ca:#c79a55}body[data-cls=m] #top{--ca:#7fc8ff}body[data-
 #cut .cskip.hold i{width:100%;transition:width .75s linear}
 .cgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:12px 0;max-height:50vh;overflow:auto}
 .mnote{color:#ffd27a;font-weight:600}
+.pvppriv{margin-top:10px;padding:12px 16px;border:1px solid #6a58c8;border-radius:10px;background:#0f1324cc;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(420px,92vw)}.pvppriv h3{margin:0}
+.pvcode{font:700 54px/1 Cinzel,serif;letter-spacing:12px;color:#ffd27a;background:#0b101b;border:2px solid #c9a24d;border-radius:10px;padding:14px 22px 14px 34px;margin:10px 0;user-select:all}
 @keyframes kb{from{transform:scale(1.02) translate(-1%,0)}to{transform:scale(1.1) translate(1%,-1%)}}
 #cut .cboss{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);max-height:62vh;max-width:70vw;filter:drop-shadow(0 0 30px #000) drop-shadow(0 0 60px #a0102888);animation:cbi 1.2s ease-out}
 @keyframes cbi{from{opacity:0;transform:translate(-50%,30px) scale(.9)}}
@@ -2525,7 +2527,7 @@ function markT(t,el,aoe){if(!el||t.hp<=0)return;if(t.mark&&t.mark!==el)doReact(t
 function chips(o){const a=[];if(o.mark)a.push(`<span class="chip" title="Marca de ${ELN[o.mark]}: outro elemento causa reação">${ELE[o.mark]}</span>`);if(o.frz)a.push('<span class="chip" title="Congelado: perde o próximo ataque">❄️</span>');if(o.str)a.push(`<span class="chip" title="Força">💪${o.str}</span>`);if(o.weak>0)a.push(`<span class="chip" title="Fraqueza: -25% de dano">🌫️${o.weak}</span>`);if(o.vuln>0)a.push(`<span class="chip" title="Vulnerável: +50% de dano recebido">💔${o.vuln}</span>`);
  if(o.psn>0)a.push(`<span class="chip" title="Veneno: perde essa vida no turno dele e diminui 1">🧪${o.psn}</span>`);if(o.brn>0)a.push(`<span class="chip" title="Queimadura: perde essa vida no turno dele e cai pela metade">🔥${o.brn}</span>`);
  if(o.crs>0)a.push(`<span class="chip" title="Maldição: +1 de dano recebido por golpe a cada acúmulo">☠️${o.crs}</span>`);if(o.th>0)a.push(`<span class="chip" title="Espinhos: causa esse dano a quem te ataca">🌵${o.th}</span>`);
- if(o.mcards&&o.mcards.length)a.push(`<span class="chip" title="${T('Cartas deste turno')}: ${o.mcards.join(', ')}">🃏${o.mcards.length}</span>`);if(o.immortal)a.push(`<span class="chip" title="${T('Não pode ser derrotado')}">♾️</span>`);if(o===G.p&&G.c&&G.c.souls>0)a.push(`<span class="chip" title="Almas: ganhas ao derrotar inimigos neste combate">👻${G.c.souls}</span>`);return a.join('');}
+ if(o.mcards&&o.mcards.length)a.push(`<span class="chip" title="${T('Cartas deste turno')}: ${o.mcards.join(', ')}">🃏${o.mcards.length}</span>`);if(o.immortal)a.push(`<span class="chip" title="${T('Não pode ser derrotado')}">♾️</span>`);if(G&&o===G.p&&G.c&&G.c.souls>0)a.push(`<span class="chip" title="Almas: ganhas ao derrotar inimigos neste combate">👻${G.c.souls}</span>`);return a.join('');}
 function fitHand(){const h=document.querySelector('.combat .hand');if(!h)return;const cs=[...h.querySelectorAll('.card')];if(cs.length<2)return;cs.forEach(c=>c.style.marginInline='');
  if(!window.matchMedia('(max-width:700px),(max-height:500px)').matches)return;const cw=cs[0].offsetWidth,W=h.clientWidth-10,n=cs.length;if(!cw||W<=0)return;let m=(W-n*cw)/(2*n);m=Math.max(m,-cw*.45);m=Math.min(m,-8);cs.forEach(c=>c.style.marginInline=m+'px');}
 addEventListener('resize',()=>{try{fitHand();}catch(e){}});
@@ -2721,6 +2723,9 @@ function olMsg(m){
  else if(m.t==='queued')pvpSearching();
  else if(m.t==='unqueued')pvpHero();
  else if(m.t==='match')pvpFound(m);
+ else if(m.t==='pcreated')pvpPrivWait(m.code);
+ else if(m.t==='pcanceled')pvpHero();
+ else if(m.t==='perr'){msg(T(m.e));if(OL.view==='pvp')pvpHero();}
  else if(m.t==='draft')pvpDraft(m);
  else if(m.t==='draftwait')pvpWait();
  else if(m.t==='duel')pvpRender(m.v);
@@ -2779,9 +2784,17 @@ function pvpHero(){OL.view='pvp';const pc=PJ.cur();if(!pc){return olMenu();}cons
  <h3>Personagem ativo</h3><div style="background:#161a2b;border:2px solid #e0a82e;border-radius:12px;padding:18px;width:min(260px,86vw)"><div style="font-size:54px">${CLS[pc.k].e}</div><h3>${pjEsc(pc.name)}</h3><p class="tag">${CLS[pc.k].n}</p><p class="tag">${ev?'Evolução: '+ev:'Sem evolução'}</p><p class="tag">❤️ ${(PVPHP[pc.k]||100)} HP</p>
  <p class="tag"><span>⭐ ${OL.me.elo}</span> · <span>Vitórias: ${OL.me.wins||0}</span> · <span>Derrotas: ${OL.me.losses||0}</span></p></div>
  <p class="tag">O ranking é do personagem escolhido.</p>
- <button class="btn gold mbtn" onclick="olSend({t:'queue',hero:'${pc.k}'})">Buscar partida</button><button class="btn" onclick="pjMenu()">👤 Personagens</button><button class="btn" onclick="olMenu()">Voltar</button></div>`);}
+ <button class="btn gold mbtn" onclick="olSend({t:'queue',hero:'${pc.k}'})">🎲 Buscar oponente aleatório</button>
+ <div class="pvppriv"><h3>🔒 Partida privada</h3><p class="tag">Jogue contra um amigo com um código. Não muda o rating.</p>
+ <button class="btn mbtn" onclick="olSend({t:'pcreate',hero:'${pc.k}'})">Criar sala privada</button>
+ <div class="row" style="gap:8px;justify-content:center"><input id="pvCode" maxlength="4" placeholder="ABCD" style="padding:10px;border-radius:6px;border:1px solid #6a58c8;background:#0b101b;color:#fff;width:90px;text-transform:uppercase;text-align:center;font-size:18px" onkeydown="if(event.key==='Enter')pvpJoin()"><button class="btn mbtn" style="width:180px" onclick="pvpJoin()">Entrar com código</button></div></div><button class="btn" onclick="pjMenu()">👤 Personagens</button><button class="btn" onclick="olMenu()">Voltar</button></div>`);}
+function pvpJoin(){const pc=PJ.cur();const code=(($('#pvCode')||{}).value||'').toUpperCase().trim();if(code.length!==4){msg(T('Digite o código de 4 letras.'));return;}olSend({t:'pjoin',code,hero:pc?pc.k:'g'});}
+function pvpPrivWait(code){OL.view='pvp';show(`<div class="center"><h2>🔒 Sala privada</h2><p class="tag">Passe este código para o seu amigo. Ele entra em Online → PvP → Entrar com código.</p>
+ <div class="pvcode">${code}</div><button class="btn mbtn" onclick="pvpCopy('${code}')">📋 Copiar código</button>${navigator.share?`<button class="btn mbtn" onclick="navigator.share({title:'Masmorra dos Ecos',text:T('Duelo comigo na Masmorra dos Ecos! Código:')+' ${code}',url:location.origin}).catch(()=>{})">📤 Compartilhar</button>`:''}
+ <p class="tag">⏳ ${T('Aguardando o oponente…')}</p><button class="btn" onclick="olSend({t:'pcancel'})">Cancelar</button></div>`);}
+function pvpCopy(code){const t=T('Duelo comigo na Masmorra dos Ecos! Código:')+' '+code+' — '+location.origin;try{navigator.clipboard.writeText(t).then(()=>msg(T('Código copiado!')),()=>msg(code));}catch(e){msg(code);}}
 function pvpSearching(){show(`<div class="center"><h2>Buscando oponente…</h2><p class="tag">Procurando alguém com rating parecido. O intervalo aumenta com o tempo.</p><button class="btn" onclick="olSend({t:'unqueue'})">Cancelar</button></div>`);}
-function pvpFound(m){OL.inMatch=true;OL.pv={you:m.you,hero:m.hero,op:m.op,prev:null,v:null};show(`<div class="center"><h2>Oponente encontrado!</h2><h3>${m.op.name}</h3><p>⭐ ${m.op.elo}</p><p class="tag">Preparando o draft…</p></div>`);}
+function pvpFound(m){OL.inMatch=true;OL.pv={you:m.you,hero:m.hero,op:m.op,prev:null,v:null};show(`<div class="center"><h2>Oponente encontrado!</h2><h3>${m.op.name}</h3><p>⭐ ${m.op.elo}</p>${m.priv?`<p class="tag">🔒 ${T('Partida privada: o rating não muda.')}</p>`:''}<p class="tag">Preparando o draft…</p></div>`);}
 function pvpDraft(m){show(`<div class="center"><p class="tag"><span>Draft ${m.round}/${m.total}</span> · <span>⏱ ${m.left}s</span></p><h2>Escolha uma carta</h2><div class="row">${m.opts.map((id,i)=>`<div>${cardHTML({id,u:false},{click:`olSend({t:'pick',i:${i}})`})}</div>`).join('')}</div></div>`);}
 function pvpWait(){show(`<div class="center"><h2>Aguardando o oponente…</h2></div>`);}
 function pvpPlay(i){const v=OL.pv&&OL.pv.v;if(!v||!v.mine)return;if(CARDS[v.me.hand[i]].cost>v.me.energy){snd(120,.1,'sawtooth');msg(T('Energia insuficiente'));return;}olSend({t:'play',i});}
@@ -2793,12 +2806,14 @@ function pvpRender(v){const P=OL.pv;P.prev=P.v;P.v=v;const me=v.me,op=v.op,pr=P.
  <div style="align-self:center;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><div class="intent">${v.mine?'Seu turno':'Turno do oponente'} · <span id="pvpT">⏱ ${v.left}s</span></div><p class="tag">Rodada ${v.round}</p>${v.last&&v.last.by==='op'?`<div style="transform:scale(.8)">${cardHTML({id:v.last.id,u:false},{cls:'noh'})}</div>`:''}</div>
  <div class="enemies"><div class="ent" data-w="o"><div class="intent">${P.op.name} · ⭐ ${P.op.elo}</div><div class="face">${artImg('hero_'+P.op.hero,CLS[P.op.hero].e)}</div>
  ${hpbar(op)}<div class="hptx">${op.hp}/${op.mhp} ${op.blk?`<span class="blk">🛡️${op.blk}</span>`:''}</div><div class="chips">${chips(op)}${pw(op)}<span class="chip">🃏 ${op.handN}</span></div></div></div></div>
- <div class="bottom"><div class="left"><div class="orb el-${VK(G.k||'g')}" title="Energia">${me.energy}/3</div><div class="pile">📚 Compra ${me.drawN}</div></div><div class="hand">${hand}</div>
+ <div class="bottom"><div class="left"><div class="orb el-${VK((OL.pv&&OL.pv.hero)||'g')}" title="Energia">${me.energy}/3</div><div class="pile">📚 Compra ${me.drawN}</div></div><div class="hand">${hand}</div>
  <div class="right"><button class="btn" onclick="olSend({t:'endturn'})" ${v.mine?'':'disabled'}>Fim do Turno</button><div class="pile">🗑️ Descarte ${me.discN}</div><button class="btn sm" onclick="pvpGiveUp()">Desistir</button></div></div></div>`;
  const fx=(sel,d)=>{const el=document.querySelector(sel);if(!el||!d)return;const s=document.createElement('div');s.className='fl '+(d<0?'dmg':'heal');s.textContent=(d>0?'+':'')+d;el.appendChild(s);setTimeout(()=>s.remove(),1000);if(d<0){const f=el.querySelector('.face');if(f)f.classList.add('shake');}};
  if(pr){fx('[data-w="p"]',me.hp-pr.me.hp);fx('[data-w="o"]',op.hp-pr.op.hp);}}
 function pvpGiveUp(){modal(`<h2>Desistir da partida? Você perderá rating.</h2><div class="row"><button class="btn gold" onclick="closeModal();olSend({t:'forfeit'})">Sim, abandonar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);}
 function pvpEnd(m){closeModal();OL.inMatch=false;if(m.tour){const w=m.win;show(`<div class="center"><h1 class="big" style="color:${w===1?'#ffd34d':w===.5?'#9aa0c8':'#c0392b'}">${w===1?'VITÓRIA!':w===.5?'EMPATE':'DERROTA'}</h1><p>${m.op.name}</p><p class="tag">${w===1?'Você avança na chave.':w===.5?'Empate: a luta será repetida.':'Você foi eliminado do torneio.'}</p><button class="btn gold" onclick="tourShow()">Ver a chave</button></div>`);return;}OL.me.elo=m.elo;const w=m.win;
+ if(m.priv){const why=m.reason==='forfeit'?(w===1?'O oponente abandonou a partida.':'Você abandonou a partida.'):m.reason==='timeout'?'Limite de rodadas atingido: vence quem tem mais vida.':'';
+  show(`<div class="center"><h1 class="big" style="color:${w===1?'#ffd34d':w===.5?'#9aa0c8':'#c0392b'}">${w===1?'VITÓRIA!':w===.5?'EMPATE':'DERROTA'}</h1><p>${m.op.name}</p><p class="tag">🔒 ${T('Partida privada: o rating não muda.')}</p>${why?`<p class="tag">${why}</p>`:''}<button class="btn gold" onclick="pvpHero()">⚔️ PvP</button><button class="btn" onclick="olMenu()">Voltar</button></div>`);return;}
  const why=m.reason==='forfeit'?(w===1?'O oponente abandonou a partida.':'Você abandonou a partida.'):m.reason==='timeout'?'Limite de rodadas atingido: vence quem tem mais vida.':'';
  show(`<div class="center"><h1 class="big" style="color:${w===1?'#ffd34d':w===.5?'#9aa0c8':'#c0392b'}">${w===1?'VITÓRIA!':w===.5?'EMPATE':'DERROTA'}</h1><p>${m.op.name}</p><p style="font-size:22px">⭐ ${m.elo} (${m.delta>0?'+':''}${m.delta})</p>${why?`<p class="tag">${why}</p>`:''}
  <button class="btn gold" onclick="pvpHero()">Jogar novamente</button><button class="btn" onclick="olMenu()">Voltar</button></div>`);}
@@ -3761,6 +3776,23 @@ const D=[
 ['Golem da Tempestade','Storm Golem','Штормовой голем','嵐のゴーレム'],['Gárgula Negra','Black Gargoyle','Чёрная горгулья','黒いガーゴイル'],['Rei Esqueleto','Skeleton King','Король скелетов','スケルトンキング'],
 ['Dragãozinho Folhagem','Little Leaf Dragon','Маленький лиственный дракон','小さな葉っぱのドラゴン'],['Tartaruga Ancestral','Ancient Tortoise','Древняя черепаха','太古のカメ'],['Gárgula Sagrada','Sacred Gargoyle','Священная горгулья','聖なるガーゴイル'],
 ['Rainha Aracnídea','Arachnid Queen','Королева пауков','蜘蛛の女王'],
+["🎲 Buscar oponente aleatório", "🎲 Find a random opponent", "🎲 Случайный соперник", "🎲 ランダムな相手を探す"],
+["🔒 Partida privada", "🔒 Private match", "🔒 Приватный матч", "🔒 プライベートマッチ"],
+["Jogue contra um amigo com um código. Não muda o rating.", "Play against a friend with a code. Rating does not change.", "Сыграйте с другом по коду. Рейтинг не меняется.", "コードで友達と対戦。レートは変わりません。"],
+["Criar sala privada", "Create private room", "Создать приватную комнату", "プライベートルームを作成"],
+["Entrar com código", "Join with code", "Войти по коду", "コードで参加"],
+["Digite o código de 4 letras.", "Type the 4-letter code.", "Введите код из 4 букв.", "4文字のコードを入力してください。"],
+["🔒 Sala privada", "🔒 Private room", "🔒 Приватная комната", "🔒 プライベートルーム"],
+["Passe este código para o seu amigo. Ele entra em Online → PvP → Entrar com código.", "Give this code to your friend. They go to Online → PvP → Join with code.", "Передайте этот код другу. Он заходит: Онлайн → PvP → Войти по коду.", "このコードを友達に伝えてください。オンライン → PvP → コードで参加。"],
+["📋 Copiar código", "📋 Copy code", "📋 Скопировать код", "📋 コードをコピー"],
+["📤 Compartilhar", "📤 Share", "📤 Поделиться", "📤 共有"],
+["Aguardando o oponente…", "Waiting for the opponent…", "Ожидание соперника…", "相手を待っています…"],
+["Duelo comigo na Masmorra dos Ecos! Código:", "Duel me in Dungeon of Echoes! Code:", "Сразись со мной в «Подземелье Эхо»! Код:", "こだまの迷宮で決闘しよう！コード："],
+["Código copiado!", "Code copied!", "Код скопирован!", "コードをコピーしました！"],
+["Partida privada: o rating não muda.", "Private match: rating does not change.", "Приватный матч: рейтинг не меняется.", "プライベートマッチ：レートは変わりません。"],
+["Sala privada não encontrada.", "Private room not found.", "Приватная комната не найдена.", "プライベートルームが見つかりません。"],
+["Você não pode entrar na sua própria sala.", "You cannot join your own room.", "Нельзя войти в свою комнату.", "自分のルームには参加できません。"],
+["Não foi possível entrar agora.", "Could not join right now.", "Сейчас войти не удалось.", "今は参加できません。"],
 ["Eco do Perdão", "Echo of Mercy", "Эхо милосердия", "慈悲の残響"],
 ["+1 Energia no primeiro turno de cada luta. Você libertou o seu reflexo.", "+1 Energy on the first turn of every fight. You set your reflection free.", "+1 энергия в первый ход каждого боя. Вы освободили своё отражение.", "各戦闘の最初のターンにエネルギー+1。あなたは自分の映し身を解放した。"],
 ["+1 Energia no primeiro turno de cada luta.", "+1 Energy on the first turn of every fight.", "+1 энергия в первый ход каждого боя.", "各戦闘の最初のターンにエネルギー+1。"],
