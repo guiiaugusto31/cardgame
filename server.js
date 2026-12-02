@@ -6,7 +6,7 @@ const PORT=process.env.PORT||8080;
 const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const MAX_ROOM=10;
 let DB={players:{}};
-try{DB=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));}catch(e){}
+try{DB=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));for(const k in DB.players){const n=String((DB.players[k]||{}).name||'').toLowerCase();if(n==='testeclaude')delete DB.players[k];}}catch(e){}
 let dirty=false;
 const save=()=>{if(!dirty)return;dirty=false;try{fs.writeFileSync(DATA_FILE+'.tmp',JSON.stringify(DB));fs.renameSync(DATA_FILE+'.tmp',DATA_FILE);}catch(e){console.error('save',e.message);}};
 setInterval(save,5000);process.on('SIGTERM',()=>{save();process.exit(0);});

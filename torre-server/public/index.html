@@ -2285,14 +2285,20 @@ function showDoors(){const C=CH[G.ch];pjSave();const boss=G.doors[0]==='boss';
 let _dh=0,_dk='';
 function _nzd(d,fc,v,type,dl,att){const a=_ac(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=fc;const g=a.createGain(),t=a.currentTime+(dl||0);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(sfxOut(a));s.start(t);s.stop(t+d+.05);}
-function _step(dl,v,p){p=p||1;_tone(110*p,55*p,.11,'sine',.32*v,dl);_nzd(.08,900*p,.16*v,'bandpass',dl);_nzd(.05,2600*p,.05*v,'highpass',dl+.01);}
-const HS={fight:()=>{[0,.32,.64,.96].forEach((d,i)=>_step(d,.5+i*.17,i%2?1.05:.95))},
- horde:()=>{for(let i=0;i<12;i++)_step(Math.random()*1.3,.45+Math.random()*.5,.8+Math.random()*.45)},
+let _STB=null;function _stepBuf(a){if(_STB&&_STB.sr===a.sampleRate)return _STB;const mk=(dur,tau,brown)=>{const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;l=brown?(l+.02*w)/1.02:w;const e=Math.min(1,i/(a.sampleRate*.003))*Math.exp(-i/(a.sampleRate*tau));x[i]=(brown?l*3.5:w)*e;}return b;};
+ _STB={sr:a.sampleRate,heel:[0,1,2].map(()=>mk(.12,.022,true)),scuff:[0,1,2].map(()=>mk(.09,.018,false))};return _STB;}
+function _step(dl,v,p){p=p||1;try{const a=_ac(),B=_stepBuf(a),t=a.currentTime+(dl||0),out=sfxOut(a);const r=()=>.9+Math.random()*.2;
+ const play=(buf,fc,q,type,vol,t0)=>{const s=a.createBufferSource();s.buffer=buf;s.playbackRate.value=p*r();const f=a.createBiquadFilter();f.type=type;f.frequency.value=fc*r();f.Q.value=q;const g=a.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(out);
+  const d=a.createDelay(.2);d.delayTime.value=.045+Math.random()*.02;const dg=a.createGain();dg.gain.value=vol*.22;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;g.connect(d);d.connect(lp);lp.connect(dg);dg.connect(out);s.start(t0);};
+ play(B.heel[(Math.random()*3)|0],520,.7,'lowpass',.55*v,t);
+ play(B.scuff[(Math.random()*3)|0],1700,.9,'bandpass',.10*v,t+.035+Math.random()*.02);}catch(e){}}
+const HS={fight:()=>{[0,.38,.76].forEach((d,i)=>_step(d,.45+i*.15,i%2?1.04:.96))},
+ horde:()=>{for(let i=0;i<7;i++)_step(i*.17+Math.random()*.08,.3+Math.random()*.3,.85+Math.random()*.3)},
  mini:()=>{[0,.55,1.1].forEach(d=>{_tone(70,38,.25,'sine',.45,d);_nzd(.2,300,.22,'lowpass',d)});_tone(95,58,1,'sawtooth',.07,.15);_nzd(1,500,.09,'lowpass',.15,.25)},
  treasure:()=>{for(let i=0;i<7;i++){const f=1800+Math.random()*1600;_tone(f,f*.98,.25,'sine',.06,i*.07+Math.random()*.03)}},
  shop:()=>{_tone(1320,1320,.9,'sine',.07);_tone(1980,1980,.6,'sine',.03);[.35,.5].forEach(d=>_tone(2600,2500,.12,'triangle',.05,d))},
  food:()=>{for(let i=0;i<9;i++){const f=300+Math.random()*350;_tone(f,f*2.2,.07,'sine',.12,i*.1+Math.random()*.05)}_nzd(1,1200,.03,'bandpass',0,.3)},
- stairs:()=>{[0,.3,.6,.9].forEach((d,i)=>{_step(d,.7-i*.12,1.2-i*.1);_step(d+.16,.25-i*.04,1.2-i*.1)})},
+ stairs:()=>{[0,.34,.68].forEach((d,i)=>_step(d,.7-i*.15,1.1-i*.06))},
  event:()=>{_nzd(1.1,2400,.08,'bandpass',0,.45);_nzd(.9,3400,.05,'bandpass',.35,.35);_tone(330,300,1.1,'sine',.025,.1)},
  boss:()=>{_nzd(1.1,420,.3,'lowpass',0,.12);_tone(82,48,1.1,'sawtooth',.12);_tone(123,70,1,'square',.04,.05)}};
 function doorHover(k){if(MUTE||window.FAST)return;const t=Date.now();if(k===_dk&&t-_dh<1300)return;if(t-_dh<150)return;_dh=t;_dk=k;try{(HS[k]||HS.fight)();}catch(e){}}
@@ -2698,7 +2704,7 @@ function victory(){if(!(G.cutsSeen&&G.cutsSeen.fim)&&CUTS.fim&&cutsOn()&&!G.mp){
 /* ===================== ONLINE (salas, campanha cooperativa) ===================== */
 const OL={ws:null,me:null,room:null,view:'',list:null,connecting:false};
 function olUrl(){if(location.protocol.indexOf('http')===0)return (location.protocol==='https:'?'wss':'ws')+'://'+location.host;try{return localStorage.getItem('torre_srv')||'';}catch(e){return '';}}
-const lsGet=k=>{try{return localStorage.getItem(k)||'';}catch(e){return '';}};
+const lsGet=k=>{try{if(k==='torre_name'&&/^testeclaude$/i.test(localStorage.getItem(k)||'')){localStorage.removeItem(k);return '';}return localStorage.getItem(k)||'';}catch(e){return '';}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
 const olSend=o=>{if(OL.ws&&OL.ws.readyState===1)OL.ws.send(JSON.stringify(o));};
 function olConnect(){const nm=($('#olName')||{}).value||lsGet('torre_name')||'Jogador';let url=($('#olSrv')||{}).value||olUrl();
