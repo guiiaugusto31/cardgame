@@ -1655,18 +1655,18 @@ CUTS.abertura=[
  {img:'menu_bg',who:'???',t:'Diga, criatura. Como você se chama?',input:1},
  {img:'menu_bg',who:'???',t:'{nick}... E qual era a sua profissão, antes de tudo isto?',pick:1},
  {img:'menu_bg',who:'???',mirror:1,t:'Pobre {cls}... que criatura mais amaldiçoada.'},
- {img:'bg_map',who:'???',t:'Suba a torre, {nick}. Lá no alto, talvez alguém tenha pena de você.'}];
+ {img:'bg_map',who:'???',t:'Suba a torre, {nick}. Lá no alto, talvez alguém acabe com o seu sofrimento.'}];
 CUTS.espelho1=[
  {t:'No fim do caminho, alguém espera de costas, imóvel.'},
  {mirror:1,t:'Ele se vira. É um {cls}. Tem o seu rosto, as suas cicatrizes, o seu jeito de segurar a arma.'},
- {mirror:1,who:'???',t:'Pobre criatura... ele também foi amaldiçoado. O que você vai fazer, {nick}?',choice:[{l:'⚔️ Lutar',v:'fight'},{l:'🤍 Libertar',v:'free',gold:1}]}];
+ {mirror:1,who:'???',t:'Pobre criatura amaldiçoada... tenha piedade dela e a liberte, ou a elimine de uma vez.',choice:[{l:'⚔️ Lutar',v:'fight'},{l:'🤍 Libertar',v:'free',gold:1}]}];
 CUTS.libertar1=[
  {mirror:1,t:'Você abaixa as armas e abre os braços.'},
  {mirror:1,fade:1,t:'Ele hesita... e te abraça. O peso some, e o corpo dele se desfaz como fumaça.'},
  {t:'Fica só o silêncio. E você segue em frente.'}];
 CUTS.lutar1=[{mirror:1,who:'{cls} Amaldiçoado',t:'Então lute. Eu sei tudo o que você sabe, e um pouco mais.'}];
 CUTS.espelho2=[
- {img:'bgc_9',t:'No topo da torre, o trono está vazio. Na frente dele, você encontra a si mesmo outra vez.'},
+ {img:'bgc_9',t:'No topo da torre, o trono está vazio. Na frente dele, você encontra a si mesmo mais novo.'},
  {mirror:1,who:'{cls} Amaldiçoado',t:'Chegou a hora, {nick}. Deixe que eu te liberte.'},
  {mirror:1,who:'???',t:'Aceite... ou lute uma última vez.',choice:[{l:'🤍 Aceitar ser libertado',v:'free',gold:1},{l:'⚔️ Lutar',v:'fight'}]}];
 CUTS.lutar2=[{mirror:1,who:'{cls} Amaldiçoado',t:'Ninguém vence a si mesmo, {nick}. Mas pode tentar.'}];
@@ -1680,7 +1680,9 @@ CUTS.liberto2=[
 function cutsOn(){try{return localStorage.getItem('torre_cuts')!=='0'}catch(e){return true}}
 function toggleCuts(){try{localStorage.setItem('torre_cuts',cutsOn()?'0':'1')}catch(e){}const b=document.getElementById('cutsbtn');if(b)b.textContent=cutsTxt();}
 function cutsTxt(){return T('🎬 Cenas')+': '+T(cutsOn()?'Ligadas':'Desligadas');}
-let CUTNOW=null;const CUTV={};
+let CUTNOW=null;const CUTV={};let CUTA=null;
+function cutVoice(key,i,p){try{if(CUTA){CUTA.pause();CUTA=null;}if(!key||MUTE||LANG!=='pt'||location.protocol==='file:')return;if(p.boss||(p.who&&p.who!=='???'))return;
+ const f=key+'_'+i+(p.t.includes('{cls}')?'_'+(CUTV.k||(G&&G.k)||'g'):'');const a=new Audio('voz/'+f+'.mp3');a.volume=Math.min(1,(VOL.sfx/100)*1.1);CUTA=a;a.play().catch(()=>{});}catch(e){}}
 function cutFmt(x){return T(x).replace(/\{nick\}/g,CUTV.nick||'').replace(/\{cls\}/g,CUTV.cls||'');}
 function cutGo(key,then,vars){Object.assign(CUTV,vars||{});return playCut(key,then);}
 function playCut(key,then){const P=CUTS[key];const must=P&&P.some(p=>p.input||p.pick||p.choice);if(G)(G.cutsSeen=G.cutsSeen||{})[key]=1;if(!P||!P.length||(!must&&(!cutsOn()||window.FAST))||(G&&G.mp)){then&&then(CUTV);return;}
@@ -1700,11 +1702,11 @@ function playCut(key,then){const P=CUTS[key];const must=P&&P.some(p=>p.input||p.
    el.querySelector('#cutOk').onclick=e=>{e.stopPropagation();ok();};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ok();};inp.onclick=e=>e.stopPropagation();}
   if(p.pick)el.querySelectorAll('.cpk').forEach(b=>b.onclick=e=>{e.stopPropagation();CUTV.k=b.dataset.k;CUTV.cls=T(CLS[CUTV.k].n);next();});
   if(p.choice)el.querySelectorAll('.cch button').forEach(b=>b.onclick=e=>{e.stopPropagation();CUTV.choice=b.dataset.v;cutEnd();});
-  try{snd(p.boss||p.mirror?110:220,.25,p.boss||p.mirror?'sawtooth':'sine');}catch(e){}};
+  cutVoice(key,i,p);try{snd(p.boss||p.mirror?110:220,.25,p.boss||p.mirror?'sawtooth':'sine');}catch(e){}};
  const next=()=>{i++;if(i>=P.length)return cutEnd();draw();};
  el.onclick=()=>{const p=P[i];if(!p||!CUTNOW||CUTNOW.el!==el)return;if(!el._done){clearInterval(el._ty);el.querySelector('.ctx').textContent=cutFmt(p.t);el._done=true;return;}if(p.input||p.pick||p.choice)return;next();};
  draw();}
-function cutEnd(){const c=CUTNOW;if(!c)return;CUTNOW=null;clearInterval(c.el._ty);c.el.classList.add('out');setTimeout(()=>c.el.remove(),350);c.then&&c.then(CUTV);}
+function cutEnd(){cutVoice();const c=CUTNOW;if(!c)return;CUTNOW=null;clearInterval(c.el._ty);c.el.classList.add('out');setTimeout(()=>c.el.remove(),350);c.then&&c.then(CUTV);}
 /* ===================== HISTÓRIA: o espelho ===================== */
 const MIDCH=()=>Math.ceil(CH.length/2)-1,FINCH=()=>CH.length-1;
 function isCamp(){return G&&G.pj&&!G.daily&&!G.mp&&!G.tut;}
@@ -3673,6 +3675,9 @@ const D=[
 ['Golem da Tempestade','Storm Golem','Штормовой голем','嵐のゴーレム'],['Gárgula Negra','Black Gargoyle','Чёрная горгулья','黒いガーゴイル'],['Rei Esqueleto','Skeleton King','Король скелетов','スケルトンキング'],
 ['Dragãozinho Folhagem','Little Leaf Dragon','Маленький лиственный дракон','小さな葉っぱのドラゴン'],['Tartaruga Ancestral','Ancient Tortoise','Древняя черепаха','太古のカメ'],['Gárgula Sagrada','Sacred Gargoyle','Священная горгулья','聖なるガーゴイル'],
 ['Rainha Aracnídea','Arachnid Queen','Королева пауков','蜘蛛の女王'],
+["No topo da torre, o trono está vazio. Na frente dele, você encontra a si mesmo mais novo.","At the top of the tower, the throne is empty. In front of it, you find a younger version of yourself.","На вершине башни трон пуст. Перед ним ты встречаешь самого себя, только моложе.","塔の頂、玉座は空だった。その前で、あなたは若い頃の自分自身と出会う。"],
+["Suba a torre, {nick}. Lá no alto, talvez alguém acabe com o seu sofrimento.","Climb the tower, {nick}. Up there, perhaps someone will put an end to your suffering.","Поднимайся на башню, {nick}. Быть может, наверху кто-то положит конец твоим страданиям.","塔を登りなさい、{nick}。頂なら、誰かがあなたの苦しみを終わらせてくれるかもしれない。"],
+["Pobre criatura amaldiçoada... tenha piedade dela e a liberte, ou a elimine de uma vez.","Poor cursed creature... have mercy and set it free, or destroy it once and for all.","Бедное проклятое создание... сжалься и освободи его или уничтожь раз и навсегда.","哀れな呪われし者……慈悲をかけて解き放つか、ひと思いに葬りなさい。"],
 ["Seu nome","Your name","Твоё имя","あなたの名前"],
 ["Confirmar","Confirm","Подтвердить","決定"],
 ["Amaldiçoado","Cursed","Проклятый","呪われし者"],
