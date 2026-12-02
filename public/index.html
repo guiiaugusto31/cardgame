@@ -880,6 +880,23 @@ body[data-cls=g] #top{--ca:#c79a55}body[data-cls=m] #top{--ca:#7fc8ff}body[data-
 #cut .cdots{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 #cut .cdots i{width:8px;height:8px;border-radius:50%;background:#fff4}#cut .cdots i.on{background:#c9a24d}
 @media(max-width:600px){#cut .ctx{font-size:15px}#cut .cboss{max-height:48vh}}
+
+#cut.ask{cursor:default}
+#cut .cin{display:flex;gap:10px;justify-content:center;margin-top:12px}
+#cut .cin input{width:240px;padding:10px 12px;border-radius:6px;border:2px solid #c9a24d;background:#0b0908;color:#f4e6c4;font:600 16px Georgia,serif;outline:none}
+#cut .cin input.shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#cut .cpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:12px;max-height:44vh;overflow:auto}
+#cut .cpk{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:6px;border:1px solid #6b5228;background:linear-gradient(#241b12,#120d09);color:#f4e6c4;cursor:pointer;font:600 12px Cinzel,serif}
+#cut .cpk:hover{border-color:#ffd27a;box-shadow:0 0 12px #c9a24d88;transform:translateY(-2px)}
+#cut .cpk img{height:72px;object-fit:contain}#cut .cpk span{position:absolute;top:4px;left:6px;font-size:14px}
+#cut .cch{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+#cut .cboss.cmir{filter:drop-shadow(0 0 24px #7a2cff) drop-shadow(0 0 50px #000)}
+#cut .cboss.csmoke{animation:csm 3.2s ease-in forwards}
+@keyframes csm{0%{opacity:1;filter:drop-shadow(0 0 24px #7a2cff) blur(0)}100%{opacity:0;transform:translate(-50%,-60px) scale(1.08);filter:drop-shadow(0 0 40px #fff) blur(10px)}}
+#cut .csmk{position:absolute;left:50%;bottom:20%;width:360px;height:420px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 70%,#d8d0f088,transparent 60%);filter:blur(18px);opacity:0;animation:csk 3.2s ease-out forwards;pointer-events:none}
+@keyframes csk{30%{opacity:.9}100%{opacity:0;transform:translate(-50%,-120px) scale(1.6)}}
+#cut .cboss.cmir{max-height:58vh;height:58vh;bottom:22%}
+@media(max-width:600px){#cut .cboss.cmir{height:44vh}}
 </style>
 </head>
 <body>
@@ -1631,21 +1648,84 @@ const CUTS={
  boss_9:[{img:'bgc_9',t:'O trono está vazio, e mesmo assim alguém responde.'},{boss:1,t:'Você finalmente chegou. Eu sou cada passo que você deu.'}],
  fim:[{img:'bgc_9',t:'O eco se cala. Pela primeira vez, a torre fica em silêncio.'},{img:'bg_map',t:'E o seu nome passa a ser o eco que os próximos vão ouvir.'}]
 };
+
+CUTS.abertura=[
+ {img:'menu_bg',who:'???',t:'Olha só... que pena.'},
+ {img:'menu_bg',who:'???',t:'Essa pobre criatura amaldiçoada... e nem tem ciência do que carrega.'},
+ {img:'menu_bg',who:'???',t:'Diga, criatura. Como você se chama?',input:1},
+ {img:'menu_bg',who:'???',t:'{nick}... E qual era a sua profissão, antes de tudo isto?',pick:1},
+ {img:'menu_bg',who:'???',mirror:1,t:'Pobre {cls}... que criatura mais amaldiçoada.'},
+ {img:'bg_map',who:'???',t:'Suba a torre, {nick}. Lá no alto, talvez alguém tenha pena de você.'}];
+CUTS.espelho1=[
+ {t:'No fim do caminho, alguém espera de costas, imóvel.'},
+ {mirror:1,t:'Ele se vira. É um {cls}. Tem o seu rosto, as suas cicatrizes, o seu jeito de segurar a arma.'},
+ {mirror:1,who:'???',t:'Pobre criatura... ele também foi amaldiçoado. O que você vai fazer, {nick}?',choice:[{l:'⚔️ Lutar',v:'fight'},{l:'🤍 Libertar',v:'free',gold:1}]}];
+CUTS.libertar1=[
+ {mirror:1,t:'Você abaixa as armas e abre os braços.'},
+ {mirror:1,fade:1,t:'Ele hesita... e te abraça. O peso some, e o corpo dele se desfaz como fumaça.'},
+ {t:'Fica só o silêncio. E você segue em frente.'}];
+CUTS.lutar1=[{mirror:1,who:'{cls} Amaldiçoado',t:'Então lute. Eu sei tudo o que você sabe, e um pouco mais.'}];
+CUTS.espelho2=[
+ {img:'bgc_9',t:'No topo da torre, o trono está vazio. Na frente dele, você encontra a si mesmo outra vez.'},
+ {mirror:1,who:'{cls} Amaldiçoado',t:'Chegou a hora, {nick}. Deixe que eu te liberte.'},
+ {mirror:1,who:'???',t:'Aceite... ou lute uma última vez.',choice:[{l:'🤍 Aceitar ser libertado',v:'free',gold:1},{l:'⚔️ Lutar',v:'fight'}]}];
+CUTS.lutar2=[{mirror:1,who:'{cls} Amaldiçoado',t:'Ninguém vence a si mesmo, {nick}. Mas pode tentar.'}];
+CUTS.liberto=[
+ {mirror:1,fade:1,t:'Você fecha os olhos. Mãos conhecidas te seguram, e a maldição escorre como fumaça.'},
+ {img:'menu_bg',t:'Pela primeira vez, você não é uma criatura amaldiçoada. É só {nick}.'}];
+CUTS.liberto2=[
+ {mirror:1,t:'Seus joelhos cedem. Ele para de atacar.'},
+ {mirror:1,fade:1,who:'{cls} Amaldiçoado',t:'Está tudo bem. Você lutou o bastante.'},
+ {img:'menu_bg',t:'O abraço vem, e com ele a liberdade.'}];
 function cutsOn(){try{return localStorage.getItem('torre_cuts')!=='0'}catch(e){return true}}
 function toggleCuts(){try{localStorage.setItem('torre_cuts',cutsOn()?'0':'1')}catch(e){}const b=document.getElementById('cutsbtn');if(b)b.textContent=cutsTxt();}
 function cutsTxt(){return T('🎬 Cenas')+': '+T(cutsOn()?'Ligadas':'Desligadas');}
-let CUTNOW=null;
-function playCut(key,then){const P=CUTS[key];if(!P||!P.length||!cutsOn()||window.FAST||(G&&G.mp)){then&&then();return;}
- G&&((G.cutsSeen=G.cutsSeen||{})[key]=1);let i=0;const el=document.createElement('div');el.id='cut';document.body.appendChild(el);CUTNOW={key,then,el};
- const draw=()=>{const p=P[i];const bossK=CH[G?G.ch:0].boss;const img=p.boss?(ART['char_'+bossK]||''):(ART[p.img]||ART['bgc_'+(G?G.ch:0)]||'');
-  const bg=p.boss?(ART['bgc_'+(G?G.ch:0)]||''):img;const txt=T(p.t);
-  el.innerHTML=`<div class="cbg" style="background-image:url(${bg})"></div>${p.boss&&img?`<img class="cboss" src="${img}" alt="">`:''}<div class="cvig"></div>
-   <div class="cbox">${p.boss?`<b class="cwho">${EN[bossK]?T(EN[bossK].n):''}</b>`:''}<p class="ctx${p.boss?' q':''}"></p><span class="cnext">▶</span></div><button class="cskip" onclick="event.stopPropagation();cutEnd()">${T('Pular')} ⏭</button><div class="cdots">${P.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`;
+let CUTNOW=null;const CUTV={};
+function cutFmt(x){return T(x).replace(/\{nick\}/g,CUTV.nick||'').replace(/\{cls\}/g,CUTV.cls||'');}
+function cutGo(key,then,vars){Object.assign(CUTV,vars||{});return playCut(key,then);}
+function playCut(key,then){const P=CUTS[key];const must=P&&P.some(p=>p.input||p.pick||p.choice);if(G)(G.cutsSeen=G.cutsSeen||{})[key]=1;if(!P||!P.length||(!must&&(!cutsOn()||window.FAST))||(G&&G.mp)){then&&then(CUTV);return;}
+ if(G)(G.cutsSeen=G.cutsSeen||{})[key]=1;let i=0;const el=document.createElement('div');el.id='cut';document.body.appendChild(el);CUTNOW={key,then,el};
+ const draw=()=>{const p=P[i];const chi=G?G.ch:0;const bossK=CH[chi].boss;
+  const fig=p.mirror?(ART.char_espelho||ART['hm_'+(CUTV.k||(G&&G.k)||'g')]||''):p.boss?(ART['char_'+bossK]||''):'';
+  const bg=p.img?(ART[p.img]||''):(ART['bgc_'+chi]||'');const txt=cutFmt(p.t);const who=p.who?cutFmt(p.who):p.boss&&EN[bossK]?T(EN[bossK].n):'';
+  let extra='';
+  if(p.input)extra=`<div class="cin"><input id="cutIn" maxlength="16" autocomplete="off" placeholder="${T('Seu nome')}" value="${CUTV.nick||''}"><button class="btn gold" id="cutOk">${T('Confirmar')}</button></div>`;
+  if(p.pick)extra=`<div class="cpick">${Object.keys(CLS).map(k=>`<button class="cpk" data-k="${k}"><span>${CLS[k].e}</span>${ART['hm_'+k]?`<img src="${ART['hm_'+k]}" alt="">`:''}<b>${T(CLS[k].n)}</b></button>`).join('')}</div>`;
+  if(p.choice)extra=`<div class="cch">${p.choice.map(o=>`<button class="btn ${o.gold?'gold':''}" data-v="${o.v}">${T(o.l)}</button>`).join('')}</div>`;
+  el.className=(p.input||p.pick||p.choice)?'ask':'';
+  el.innerHTML=`<div class="cbg" style="background-image:url(${bg})"></div>${fig?`<img class="cboss${p.mirror?' cmir':''}${p.fade?' csmoke':''}" src="${fig}" alt="">`:''}${p.fade?'<div class="csmk"></div>':''}<div class="cvig"></div>
+   <div class="cbox">${who?`<b class="cwho">${who}</b>`:''}<p class="ctx${p.boss||p.mirror?' q':''}"></p>${extra}${extra?'':'<span class="cnext">▶</span>'}</div>${p.input||p.pick||p.choice?'':`<button class="cskip" onclick="event.stopPropagation();cutEnd()">${T('Pular')} ⏭</button>`}<div class="cdots">${P.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`;
   const t=el.querySelector('.ctx');let n=0;clearInterval(el._ty);el._done=false;el._ty=setInterval(()=>{n+=2;t.textContent=txt.slice(0,n);if(n>=txt.length){clearInterval(el._ty);el._done=true;}},22);
-  try{snd(p.boss?110:220,.25,p.boss?'sawtooth':'sine');}catch(e){}};
- el.onclick=()=>{if(!el._done){clearInterval(el._ty);el.querySelector('.ctx').textContent=T(P[i].t);el._done=true;return;}i++;if(i>=P.length)return cutEnd();draw();};
+  if(p.input){const inp=el.querySelector('#cutIn');setTimeout(()=>inp.focus(),50);const ok=()=>{let v=pjEsc((inp.value||'').trim()).slice(0,16);if(!v){inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);return;}CUTV.nick=v;next();};
+   el.querySelector('#cutOk').onclick=e=>{e.stopPropagation();ok();};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ok();};inp.onclick=e=>e.stopPropagation();}
+  if(p.pick)el.querySelectorAll('.cpk').forEach(b=>b.onclick=e=>{e.stopPropagation();CUTV.k=b.dataset.k;CUTV.cls=T(CLS[CUTV.k].n);next();});
+  if(p.choice)el.querySelectorAll('.cch button').forEach(b=>b.onclick=e=>{e.stopPropagation();CUTV.choice=b.dataset.v;cutEnd();});
+  try{snd(p.boss||p.mirror?110:220,.25,p.boss||p.mirror?'sawtooth':'sine');}catch(e){}};
+ const next=()=>{i++;if(i>=P.length)return cutEnd();draw();};
+ el.onclick=()=>{const p=P[i];if(!p||!CUTNOW||CUTNOW.el!==el)return;if(!el._done){clearInterval(el._ty);el.querySelector('.ctx').textContent=cutFmt(p.t);el._done=true;return;}if(p.input||p.pick||p.choice)return;next();};
  draw();}
-function cutEnd(){const c=CUTNOW;if(!c)return;CUTNOW=null;clearInterval(c.el._ty);c.el.classList.add('out');setTimeout(()=>c.el.remove(),350);c.then&&c.then();}
+function cutEnd(){const c=CUTNOW;if(!c)return;CUTNOW=null;clearInterval(c.el._ty);c.el.classList.add('out');setTimeout(()=>c.el.remove(),350);c.then&&c.then(CUTV);}
+/* ===================== HISTÓRIA: o espelho ===================== */
+const MIDCH=()=>Math.ceil(CH.length/2)-1,FINCH=()=>CH.length-1;
+function isCamp(){return G&&G.pj&&!G.daily&&!G.mp&&!G.tut;}
+function pjNick(){try{const c=PJ.load().list.find(x=>x.id===G.pj);return c?c.name:'';}catch(e){return ''}}
+function storyVars(){return {nick:pjNick(),k:G.k,cls:T(CLS[G.k].n)};}
+function mirrorArt(cb){const src=ART['hm_'+G.k];if(!src)return cb();const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+  x.filter='grayscale(.55) brightness(.62) contrast(1.15) hue-rotate(235deg) saturate(1.6)';x.drawImage(im,0,0);x.filter='none';x.globalCompositeOperation='source-atop';x.fillStyle='rgba(70,10,110,.28)';x.fillRect(0,0,c.width,c.height);
+  ART.char_espelho=c.toDataURL('image/webp',.9);}catch(e){}cb();};im.onerror=()=>cb();im.src=src;}
+function mirrorDef(fin){const n=T('{cls} Amaldiçoado').replace('{cls}',T(CLS[G.k].n));const H=fin?9999:Math.max(150,Math.round(G.p.mhp*2.2));
+ EN.espelho={n,e:CLS[G.k].e,hp:[H,H],boss:1,mirror:1,fin:!!fin,mv:[{d:1}]};}
+function mirrorIntent(e){const deck=e.mdeck||[];const hand=shuffle(deck.slice()).slice(0,5);let en=3,d=0,hits=0,blk=0,str=0,weak=0,vuln=0;const names=[];
+ for(const c of hand){const x=cd(c);const cost=x.xcost?en:effCost?effCost(x):x.cost;if(cost>en||x.cost<0)continue;en-=cost;names.push(x.name);
+  const h=(x.hits||1);if(x.dmg){d+=x.dmg*h;hits+=h;}if(x.blk)blk+=x.blk;if(x.gblk)blk+=x.gblk;if(x.heal)blk+=x.heal;if(x.str)str+=x.str;if(x.weak)weak+=x.weak;if(x.vuln)vuln+=x.vuln;if(x.bodyslam)d+=Math.round(blk*(x.bmul||1)),hits=hits||1;}
+ const sc=e.fin?1+.35*(G.c?G.c.turn:0):1;const m={};if(hits){m.n=Math.min(hits,6);m.d=Math.max(1,Math.round(d*sc/m.n));}if(blk)m.blk=Math.round(blk*sc);if(str)m.str=str;if(weak)m.weak=weak;if(vuln)m.vuln=vuln;if(!hits&&!blk&&!str){m.blk=8;}
+ e.mcards=names;return m;}
+function mirrorFight(fin){mirrorArt(()=>{mirrorDef(fin);fightGo(['espelho'],'boss');const c=G.c;if(!c)return;const e=c.en[0];e.mdeck=G.deck.map(x=>({id:x.id,u:true}));e.fin=!!fin;if(fin){e.immortal=true;c.impossible=true;}setIntent(e);render();});}
+function mirrorFreeMid(){mirrorDef(false);startCombat(['espelho'],'boss');G.c.en.forEach(e=>e.hp=0);G.freed=(G.freed||0)+1;winCombat();}
+function storyBoss(){const v=storyVars();const fin=G.ch===FINCH();
+ mirrorArt(()=>cutGo(fin?'espelho2':'espelho1',r=>{
+  if(r.choice==='free'){return fin?cutGo('liberto',()=>{G.freed=(G.freed||0)+1;victory();}):cutGo('libertar1',mirrorFreeMid);}
+  cutGo(fin?'lutar2':'lutar1',()=>mirrorFight(fin));},v));}
 /* ===================== VELOCIDADE ===================== */
 const speedTxt=()=>({1:'Velocidade: normal',1.5:'Velocidade: rápida',2:'Velocidade: muito rápida'}[SPEED]||'Velocidade: normal');
 function toggleSpeed(){SPEED=SPEED===1?1.5:SPEED===1.5?2:1;try{localStorage.setItem('torre_speed',SPEED);}catch(e){}document.body.style.setProperty('--spd',SPEED);if(G)gameMenu();else optMenu();}
@@ -1779,11 +1859,14 @@ function pjCard(c,sel){const r=c.run,ev=pjEvoTxt(c);
  <button class="btn gold sm" onclick="pjPlay('${c.id}')">${r?`Continuar (Cap. ${r.ch+1}, ep. ${Math.min(r.room+1,CH[r.ch].len)})`:'Começar campanha'}</button><button class="btn sm ${sel?'gold':''}" onclick="pjSel('${c.id}')">${sel?'✅ Selecionado':'Selecionar'}</button><button class="btn sm" onclick="pjDelAsk('${c.id}')">🗑 Apagar</button></div>`;}
 function pjNewOld(){show(`<div class="center"><h2>➕ Novo personagem</h2><label class="tag">Nome do personagem<br><input id="pjName" maxlength="16" style="padding:8px;border-radius:6px;border:1px solid #6a58c8;background:#0b101b;color:#fff;width:240px"></label>
  <h3>Escolha a classe</h3><div class="row">${Object.keys(CLS).map(k=>`<div style="background:#161a2b;border:2px solid #6a58c8;border-radius:12px;padding:16px;width:200px;cursor:pointer" onclick="pjCreate('${k}')"><div style="font-size:54px">${CLS[k].e}</div><h3>${CLS[k].n}</h3><p class="tag">Veio: ${CLS[k].v}</p><p class="tag">❤️ ${CLS[k].hp} HP<br>${CLS[k].d}</p></div>`).join('')}</div><button class="btn" onclick="pjMenu()">Voltar</button></div>`);}
-function pjNew(){show(`<div class="center"><h2>➕ Novo personagem</h2><label class="tag">Nome do personagem<br><input id="pjName" maxlength="16" style="padding:8px;border-radius:6px;border:1px solid #6a58c8;background:#0b101b;color:#fff;width:240px"></label>
+function pjNew(){if(PJ.load().list.length>=8){msg('Limite de 8 personagens.');return;}for(const k in CUTV)delete CUTV[k];cutGo('abertura',v=>pjCreateStory(v));}
+function pjNewOld2(){show(`<div class="center"><h2>➕ Novo personagem</h2><label class="tag">Nome do personagem<br><input id="pjName" maxlength="16" style="padding:8px;border-radius:6px;border:1px solid #6a58c8;background:#0b101b;color:#fff;width:240px"></label>
  <p class="tag" style="max-width:480px">Todo personagem começa como Aprendiz, sem classe. Você faz um treino rápido que explica o combate e o objetivo do jogo, e depois escolhe a sua primeira classe.</p><button class="btn gold" onclick="pjCreate('g')">Começar treino ➜</button><button class="btn" onclick="pjMenu()">Voltar</button></div>`);}
 function pjCreate(k){const o=PJ.load();if(o.list.length>=8){msg('Limite de 8 personagens.');return;}let nm=pjEsc((($('#pjName')||{}).value||'')).trim().slice(0,16);if(!nm)nm='Aprendiz';
  if(o.list.some(c=>c.name===nm)){let i=2;while(o.list.some(c=>c.name===nm.slice(0,13)+' '+i))i++;nm=nm.slice(0,13)+' '+i;}
  const c={id:pjId(),name:nm,k,nocls:true,evo:{t:0,trail:null},run:null,ckpt:null,best:0,wins:0,deaths:0};o.list.push(c);o.sel=c.id;PJ.save(o);pjSync();pjPlay(c.id);}
+function pjCreateStory(v){const o=PJ.load();let nm=(v.nick||'').trim().slice(0,16)||'Aprendiz';if(o.list.some(c=>c.name===nm)){let i=2;while(o.list.some(c=>c.name===nm.slice(0,13)+' '+i))i++;nm=nm.slice(0,13)+' '+i;}
+ const k=v.k&&CLS[v.k]?v.k:'g';const c={id:pjId(),name:nm,k,nocls:false,evo:{t:0,trail:null},run:null,ckpt:null,best:0,wins:0,deaths:0,story:1};o.list.push(c);o.sel=c.id;PJ.save(o);pjSync();pjPlay(c.id);}
 function pjPlay(id){const o=PJ.load(),c=o.list.find(x=>x.id===id);if(!c)return pjMenu();o.sel=id;PJ.save(o);pjSync();if(c.nocls)return newRun('g',null,null,false,{id:c.id,tut:true});newRun(c.k,null,null,false,{id:c.id,snap:c.run});}
 function pjSel(id){const o=PJ.load();o.sel=id;PJ.save(o);pjSync();pjMenu();}
 function pjDelAsk(id){const c=PJ.load().list.find(x=>x.id===id);if(!c)return;modal(`<h2>${c.name}</h2><p>Apagar ${c.name}? O progresso será perdido.</p><div class="row"><button class="btn gold" onclick="pjDel('${id}')">Apagar</button><button class="btn" onclick="closeModal()">Cancelar</button></div>`);}
@@ -2083,7 +2166,7 @@ const CH=[
 ];
 const DN={porta:'Porta',caverna:'Caverna',fenda:'Fenda',deserto:'Porta',gelo:'Caverna',sagrado:'Porta'};
 const RT={fight:{e:'👣',h:'Ruído de passos'},horde:{e:'👣👣',h:'Muitos passos ecoam'},mini:{e:'🐲',h:'Um rugido profundo'},treasure:{e:'✨',h:'Um brilho dourado'},shop:{e:'🕯️',h:'Luz de mercador'},food:{e:'⛲',h:'Som de água corrente'},stairs:{e:'🪜',h:'Degraus em espiral'},event:{e:'❓',h:"Um sussurro vindo do escuro"},boss:{e:'☠️',h:'O covil do chefe'}};
-function chapterIntro(){if(G&&G.ch===0&&!G.blessed&&!G.tut&&!G.mp&&!(G.hist&&G.hist.length)){if(!(G.cutsSeen&&G.cutsSeen.intro))return playCut('intro',blessScreen);return blessScreen();}_chapterIntro();}
+function chapterIntro(){if(G&&G.ch===0&&!G.blessed&&!G.tut&&!G.mp&&!(G.hist&&G.hist.length)){return blessScreen();}_chapterIntro();}
 function _chapterIntro(){const C=CH[G.ch];G.room=0;G.doors=[];pjSave(true);G.shop=null;G.hard=false;G.upUsed=false;
  gate(()=>show(`<div class="center"><p class="tag">Capítulo ${G.ch+1} de ${CH.length}</p><h1 class="big">${C.n}</h1><p style="max-width:460px">${C.intro}</p><button class="btn gold" onclick="genDoors()">Entrar ➜</button></div>`,'bg_map'));}
 function genDoors(forceTypes){const C=CH[G.ch];G.nodeN=(G.nodeN||0)+1;reseed('d'+G.ch+'_'+G.room+'_'+G.nodeN);
@@ -2097,7 +2180,7 @@ function genDoors(forceTypes){const C=CH[G.ch];G.nodeN=(G.nodeN||0)+1;reseed('d'
 function rollDoors(room){const n=rand()<.4?2:3;const ds=[];const w=[['fight',32],['horde',13],['mini',room>=2?10:0],['treasure',13],['shop',room>=1?8:0],['food',20],['stairs',room>=1?9:0],['event',room>=1?11:0]];
  const tot=w.reduce((a,x)=>a+x[1],0);let hasStairs=false;
  while(ds.length<n){let r=rand()*tot;for(const [t,v] of w){if((r-=v)<0){if(t==='stairs'&&hasStairs)break;if(t==='stairs')hasStairs=true;ds.push(t);break;}}}return ds;}
-function bossIntro(){const k='boss_'+G.ch;if(CUTS[k]&&!(G.cutsSeen&&G.cutsSeen[k]))return playCut(k,_bossIntro);_bossIntro();}
+function bossIntro(){if(isCamp()&&(G.ch===MIDCH()||G.ch===FINCH()))return storyBoss();const k='boss_'+G.ch;if(CUTS[k]&&!(G.cutsSeen&&G.cutsSeen[k]))return playCut(k,_bossIntro);_bossIntro();}
 function _bossIntro(){const C=CH[G.ch],b=EN[C.boss];
  if(!ART['sleep_'+C.boss]){return fightGo([C.boss],'boss');}
  show(`<div class="center"><h2>☠️ O covil do chefe</h2><div class="art-wrap">${artImg('sleep_'+C.boss,'😴','sleep-art')}</div><p style="max-width:460px">${b.n} dorme sobre um tesouro. Seu fôlego faz o ar tremer.</p><button class="btn gold" onclick="fightGo([CH[G.ch].boss],'boss')">⚔️ Enfrentar o chefe</button></div>`,'bg_map');}
@@ -2221,7 +2304,7 @@ function doRemove(i){const rm=75+25*G.removed;G.gold-=rm;G.removed++;G.deck.spli
 function leaveShop(){G.shop=null;if(G.shopMode==='boss'){G.shopMode='room';G.ch++;if(G.ch>=CH.length){G.ch=CH.length-1;saveBest(true);return victory();}return chapterIntro();}nextRoom();}
 
 /* ===================== COMBATE ===================== */
-function setIntent(e){const mv=EN[e.k].mv;e.intent=mv[e.mi%mv.length];}
+function setIntent(e){if(EN[e.k]&&EN[e.k].mirror&&e.mdeck){e.intent=mirrorIntent(e);return;}const mv=EN[e.k].mv;e.intent=mv[e.mi%mv.length];}
 function calc(b,str,weak,vuln){let v=b+str;if(weak>0)v*=.75;if(vuln>0)v*=1.5;return Math.max(0,Math.floor(v));}
 function fightGo(ids,kind){if(!(G.mp&&OL.ws&&OL.ws.readyState===1))return startCombat(ids,kind);
  const tok=G.cw={};show(`<div class="center"><h2>Reunindo o grupo…</h2><p class="tag">Todos da sala enfrentam o mesmo combate juntos.</p></div>`,'bg_map');
@@ -2239,7 +2322,7 @@ function startTurn(){const c=G.c,P=G.p;c.turn++;ST().turns++;c.pl=0;if(c.turn>1)
  if(c.turn===1){if(has('skull')&&(c.kind==='boss'||c.kind==='mini'))P.str+=2;if(has('ring'))P.str+=1;if(has('steel'))P.blk+=6;}
  draw(5+P.pw.insight+(c.turn===1&&has('tome')?1:0)+(c.turn===1?(evoFx().draw0||0):0));c.busy=false;render();if(!window.FAST){banner('Seu turno');sfx('turn');}}
 function draw(n){const c=G.c;for(let i=0;i<n;i++){if(c.hand.length>=10)break;if(!c.draw.length){if(!c.disc.length)break;c.draw=shuffle(c.disc);c.disc=[];}const x=c.draw.pop();c.seen&&c.seen.delete(x.uid);c.hand.push(x);}}
-function hit(t,amt,isP){const ab=Math.min(t.blk,amt);t.blk-=ab;const r=amt-ab;const h0=t.hp;t.hp=Math.max(0,t.hp-r);
+function hit(t,amt,isP){const ab=Math.min(t.blk,amt);t.blk-=ab;const r=amt-ab;const h0=t.hp;t.hp=Math.max(t.immortal?1:0,t.hp-r);
  if(!isP&&G&&!G.mp){const S=ST();S.dmg+=r;if(h0>0&&t.hp<=0){S.kills++;if(t.k)seenMark('k',t.k);}}
  if(isP&&r>0&&G.c){const E=evoFx();if(E.rage&&(G.c.rg||0)<E.rage){G.c.rg=(G.c.rg||0)+1;G.p.str++;G.fx.push({w:'p',t:'+1 💪',c:'blk'});}}
  G.fx.push({w:isP?'p':'e'+t.id,t:r>0?'-'+r:(ab>0?'🛡'+ab:'0'),c:r>0?'dmg':'blk'});if(window.FAST)snd(r>0?(isP?110:200):420,.09,'square',.05);}
@@ -2354,7 +2437,7 @@ function markT(t,el,aoe){if(!el||t.hp<=0)return;if(t.mark&&t.mark!==el)doReact(t
 function chips(o){const a=[];if(o.mark)a.push(`<span class="chip" title="Marca de ${ELN[o.mark]}: outro elemento causa reação">${ELE[o.mark]}</span>`);if(o.frz)a.push('<span class="chip" title="Congelado: perde o próximo ataque">❄️</span>');if(o.str)a.push(`<span class="chip" title="Força">💪${o.str}</span>`);if(o.weak>0)a.push(`<span class="chip" title="Fraqueza: -25% de dano">🌫️${o.weak}</span>`);if(o.vuln>0)a.push(`<span class="chip" title="Vulnerável: +50% de dano recebido">💔${o.vuln}</span>`);
  if(o.psn>0)a.push(`<span class="chip" title="Veneno: perde essa vida no turno dele e diminui 1">🧪${o.psn}</span>`);if(o.brn>0)a.push(`<span class="chip" title="Queimadura: perde essa vida no turno dele e cai pela metade">🔥${o.brn}</span>`);
  if(o.crs>0)a.push(`<span class="chip" title="Maldição: +1 de dano recebido por golpe a cada acúmulo">☠️${o.crs}</span>`);if(o.th>0)a.push(`<span class="chip" title="Espinhos: causa esse dano a quem te ataca">🌵${o.th}</span>`);
- if(o===G.p&&G.c&&G.c.souls>0)a.push(`<span class="chip" title="Almas: ganhas ao derrotar inimigos neste combate">👻${G.c.souls}</span>`);return a.join('');}
+ if(o.mcards&&o.mcards.length)a.push(`<span class="chip" title="${T('Cartas deste turno')}: ${o.mcards.join(', ')}">🃏${o.mcards.length}</span>`);if(o.immortal)a.push(`<span class="chip" title="${T('Não pode ser derrotado')}">♾️</span>`);if(o===G.p&&G.c&&G.c.souls>0)a.push(`<span class="chip" title="Almas: ganhas ao derrotar inimigos neste combate">👻${G.c.souls}</span>`);return a.join('');}
 function fitHand(){const h=document.querySelector('.combat .hand');if(!h)return;const cs=[...h.querySelectorAll('.card')];if(cs.length<2)return;cs.forEach(c=>c.style.marginInline='');
  if(!window.matchMedia('(max-width:700px),(max-height:500px)').matches)return;const cw=cs[0].offsetWidth,W=h.clientWidth-10,n=cs.length;if(!cw||W<=0)return;let m=(W-n*cw)/(2*n);m=Math.max(m,-cw*.45);m=Math.min(m,-8);cs.forEach(c=>c.style.marginInline=m+'px');}
 addEventListener('resize',()=>{try{fitHand();}catch(e){}});
@@ -2510,7 +2593,7 @@ function drinkFountain(){G.p.mhp+=8;G.p.hp=G.p.mhp;snd(660,.3,'sine');G.shop=nul
 function takeScroll(){if(gainScroll(G.rw.scroll)){G.rw.stk=true;showReward();}}
 function pickCard(id){G.deck.push({id,u:false});G.rw.picked=true;snd(800,.1,'triangle');showReward();}
 function takeRelic(){gainRelic(G.rw.relic);G.rw.rtaken=true;snd(900,.2,'triangle');showReward();}
-function defeat(){if(!G||!G.c)return;sfx('lose');if(G.tut)return tutLose();histAdd(false);saveBest(false);G.c=null;if(G.mp){olSend({t:'dead'});return spectate();}
+function defeat(){if(G&&G.c&&G.c.impossible&&!G.c.freedDone){G.c.freedDone=1;G.c.over=true;const v=storyVars();return cutGo('liberto2',()=>{G.c=null;G.freed=(G.freed||0)+1;victory();},v);}if(!G||!G.c)return;sfx('lose');if(G.tut)return tutLose();histAdd(false);saveBest(false);G.c=null;if(G.mp){olSend({t:'dead'});return spectate();}
  if(G.pj)return pjDefeat();
  show(`<div class="center"><h1 class="big" style="color:#c0392b">DERROTA</h1><p>Você caiu no Capítulo ${G.ch+1}, episódio ${G.room+1}.</p>${runSum()}${dEnd(false)}<button class="btn gold" onclick="window.title()">Nova jornada</button></div>`);}
 function victory(){if(!(G.cutsSeen&&G.cutsSeen.fim)&&CUTS.fim&&cutsOn()&&!G.mp){return playCut('fim',victory);}G.c=null;histAdd(true);ascWin();if(G.mp)olSend({t:'done',ch:G.ch});
@@ -3590,6 +3673,37 @@ const D=[
 ['Golem da Tempestade','Storm Golem','Штормовой голем','嵐のゴーレム'],['Gárgula Negra','Black Gargoyle','Чёрная горгулья','黒いガーゴイル'],['Rei Esqueleto','Skeleton King','Король скелетов','スケルトンキング'],
 ['Dragãozinho Folhagem','Little Leaf Dragon','Маленький лиственный дракон','小さな葉っぱのドラゴン'],['Tartaruga Ancestral','Ancient Tortoise','Древняя черепаха','太古のカメ'],['Gárgula Sagrada','Sacred Gargoyle','Священная горгулья','聖なるガーゴイル'],
 ['Rainha Aracnídea','Arachnid Queen','Королева пауков','蜘蛛の女王'],
+["Seu nome","Your name","Твоё имя","あなたの名前"],
+["Confirmar","Confirm","Подтвердить","決定"],
+["Amaldiçoado","Cursed","Проклятый","呪われし者"],
+["Cartas deste turno","Cards this turn","Карты этого хода","このターンのカード"],
+["Não pode ser derrotado","Cannot be defeated","Невозможно победить","倒せない"],
+["⚔️ Lutar","⚔️ Fight","⚔️ Сражаться","⚔️ 戦う"],
+["🤍 Libertar","🤍 Set free","🤍 Освободить","🤍 解放する"],
+["🤍 Aceitar ser libertado","🤍 Accept being set free","🤍 Принять освобождение","🤍 解放を受け入れる"],
+["Olha só... que pena.","Oh, look... what a pity.","Ну надо же... как жаль.","あら……なんて哀れな。"],
+["Essa pobre criatura amaldiçoada... e nem tem ciência do que carrega.","This poor cursed creature... and it is not even aware of what it carries.","Бедное проклятое создание... и даже не знает, что несёт в себе.","哀れな呪われし者……自分が何を背負っているかも知らないのね。"],
+["Diga, criatura. Como você se chama?","Tell me, creature. What is your name?","Скажи, создание. Как тебя зовут?","言ってごらん。あなたの名前は？"],
+["{nick}... E qual era a sua profissão, antes de tudo isto?","{nick}... And what was your profession, before all this?","{nick}... А кем ты был до всего этого?","{nick}……では、こうなる前のあなたの職業は？"],
+["Pobre {cls}... que criatura mais amaldiçoada.","Poor {cls}... what a cursed creature.","Бедный {cls}... какое же проклятое создание.","哀れな{cls}……なんと呪われた生き物か。"],
+["Suba a torre, {nick}. Lá no alto, talvez alguém tenha pena de você.","Climb the tower, {nick}. Up there, perhaps someone will take pity on you.","Поднимайся на башню, {nick}. Быть может, наверху кто-то сжалится над тобой.","塔を登りなさい、{nick}。頂なら、誰かがあなたを憐れんでくれるかもしれない。"],
+["No fim do caminho, alguém espera de costas, imóvel.","At the end of the path, someone waits with their back turned, motionless.","В конце пути кто-то ждёт, стоя спиной, неподвижно.","道の果てで、誰かが背を向けたまま、動かずに待っている。"],
+["Ele se vira. É um {cls}. Tem o seu rosto, as suas cicatrizes, o seu jeito de segurar a arma.","It turns around. It is a {cls}. It has your face, your scars, your way of holding the weapon.","Он оборачивается. Это {cls}. У него твоё лицо, твои шрамы, твоя манера держать оружие.","それが振り返る。{cls}だ。あなたの顔、あなたの傷、あなたと同じ武器の握り方。"],
+["Pobre criatura... ele também foi amaldiçoado. O que você vai fazer, {nick}?","Poor creature... it was cursed too. What will you do, {nick}?","Бедное создание... он тоже проклят. Что ты сделаешь, {nick}?","哀れな者……彼もまた呪われたのよ。どうするの、{nick}？"],
+["Você abaixa as armas e abre os braços.","You lower your weapons and open your arms.","Ты опускаешь оружие и раскрываешь объятия.","あなたは武器を下ろし、両腕を広げる。"],
+["Ele hesita... e te abraça. O peso some, e o corpo dele se desfaz como fumaça.","It hesitates... and embraces you. The weight lifts, and its body dissolves like smoke.","Он колеблется... и обнимает тебя. Тяжесть уходит, а его тело рассеивается, как дым.","彼はためらい……あなたを抱きしめる。重さが消え、その体は煙のようにほどけていく。"],
+["Fica só o silêncio. E você segue em frente.","Only silence remains. And you move on.","Остаётся лишь тишина. И ты идёшь дальше.","残るのは静寂だけ。そしてあなたは先へ進む。"],
+["Então lute. Eu sei tudo o que você sabe, e um pouco mais.","Then fight. I know everything you know, and a little more.","Тогда сражайся. Я знаю всё, что знаешь ты, и даже больше.","ならば戦え。お前の知ることはすべて知っている。少しだけ多くな。"],
+["No topo da torre, o trono está vazio. Na frente dele, você encontra a si mesmo outra vez.","At the top of the tower, the throne is empty. In front of it, you find yourself once again.","На вершине башни трон пуст. Перед ним ты снова встречаешь самого себя.","塔の頂、玉座は空だった。その前で、あなたは再び自分自身と出会う。"],
+["Chegou a hora, {nick}. Deixe que eu te liberte.","The time has come, {nick}. Let me set you free.","Время пришло, {nick}. Позволь мне освободить тебя.","時が来た、{nick}。お前を解放させてくれ。"],
+["Aceite... ou lute uma última vez.","Accept... or fight one last time.","Прими... или сразись в последний раз.","受け入れて……それとも、最後にもう一度戦う？"],
+["Ninguém vence a si mesmo, {nick}. Mas pode tentar.","No one defeats themselves, {nick}. But you may try.","Никто не может победить самого себя, {nick}. Но ты можешь попытаться.","誰も自分自身には勝てない、{nick}。だが試すがいい。"],
+["Você fecha os olhos. Mãos conhecidas te seguram, e a maldição escorre como fumaça.","You close your eyes. Familiar hands hold you, and the curse drains away like smoke.","Ты закрываешь глаза. Знакомые руки держат тебя, и проклятие уходит, как дым.","あなたは目を閉じる。見覚えのある手があなたを支え、呪いは煙のように流れ去る。"],
+["Pela primeira vez, você não é uma criatura amaldiçoada. É só {nick}.","For the first time, you are not a cursed creature. You are just {nick}.","Впервые ты не проклятое создание. Ты просто {nick}.","初めて、あなたは呪われし者ではない。ただの{nick}だ。"],
+["Seus joelhos cedem. Ele para de atacar.","Your knees give way. It stops attacking.","Твои колени подгибаются. Он перестаёт атаковать.","膝が崩れる。彼は攻撃をやめる。"],
+["Está tudo bem. Você lutou o bastante.","It is all right. You have fought enough.","Всё хорошо. Ты сражался достаточно.","もう大丈夫。お前は十分に戦った。"],
+["O abraço vem, e com ele a liberdade.","The embrace comes, and with it, freedom.","Приходят объятия, а с ними и свобода.","抱擁が訪れ、そして自由が訪れる。"],
+["{cls} Amaldiçoado","Cursed {cls}","Проклятый {cls}","呪われし{cls}"],
 ["Sapo Pestilento","Plague Toad","Чумная жаба","疫病ガエル"],
 ["Homem-Crocodilo","Crocodile-Man","Человек-крокодил","ワニ人間"],
 ["Mosquito Gigante","Giant Mosquito","Гигантский комар","巨大蚊"],
