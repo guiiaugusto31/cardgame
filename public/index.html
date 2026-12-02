@@ -639,6 +639,37 @@ body[data-ch="5"]{--dtint:brightness(.8) saturate(.9);--dglow:#b070ff55;--dfog:#
 .doors .door:first-child:nth-last-child(3) .arch.art,.doors .door:last-child:nth-child(3) .arch.art{filter:var(--dtint) brightness(.88) blur(.3px) drop-shadow(0 6px 6px #000a)}
 .doors .door:nth-child(2):nth-last-child(2){transform:scale(1.04)}
 @media(max-width:700px),(max-height:520px){.doors .door{width:116px}.doors .door .arch.art{width:112px;height:118px}.center.dsc .doors{gap:2px}.doors .door:first-child:nth-last-child(3),.doors .door:last-child:nth-child(3){transform:translateY(-16px) scale(.88)}.center.dsc .doors::before{height:40px;bottom:30px}}
+
+/* mapa da jornada */
+.mapp{max-width:min(1000px,98vw)}.mrows{display:flex;flex-direction:column;gap:8px;width:100%;max-height:62vh;overflow:auto;padding-right:4px}
+.mrow{position:relative;border-radius:10px;padding:8px 12px 10px;background:linear-gradient(90deg,#000d,#000a 60%,#0008),var(--mbg) center/cover;border:1px solid #fff2;text-align:left}
+.mrow.cur{border-color:var(--ca,#ffd34d);box-shadow:0 0 14px color-mix(in srgb,var(--ca,#ffd34d) 50%,transparent)}.mrow.lock{filter:grayscale(.8) brightness(.6)}
+.mhd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.mhd b{font-family:Cinzel,serif;font-size:15px}.mhd .tag{margin:0;font-size:11.5px}
+.mpath{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin-top:8px;row-gap:8px}
+.mn{position:relative;font-style:normal;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px;background:#1a1626;border:2px solid #6a5a8a;flex:none;cursor:default}
+.mn.past{background:#2a2414;border-color:#c9a24a}.mn.fut{color:#aaa;border-style:dashed;background:#0008}.mn.skip{background:#2a1430;border-color:#a050e0;font-size:14px}.mn.skip small{position:absolute;bottom:-14px;font-size:10px;color:#d8b0ff}
+.mn.boss{width:40px;height:40px;font-size:20px;border-color:#c0392b;background:#2a0c0c}.mn.boss.past{box-shadow:0 0 8px #ffd34d}
+.mn.now,.mn.here{border-color:#ffd34d;box-shadow:0 0 0 3px #ffd34d55,0 0 14px #ffd34d;animation:mnp 1.4s ease-in-out infinite}
+@keyframes mnp{50%{box-shadow:0 0 0 5px #ffd34d33,0 0 22px #ffd34d}}
+.mn .opts{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font-size:11px;white-space:nowrap;background:#000c;border-radius:6px;padding:1px 4px}
+.ml{flex:0 0 14px;height:3px;background:linear-gradient(90deg,#c9a24a88,#6a5a8a88);border-radius:2px}
+.mleg{font-size:11.5px}
+@media(max-width:600px){.mn{width:27px;height:27px;font-size:13px}.mn.boss{width:31px;height:31px;font-size:15px}.ml{flex-basis:7px}.mhd b{font-size:13px}}
+/* dicas de palavras-chave */
+#kwtip{position:fixed;z-index:10050;pointer-events:none;opacity:0;transition:opacity .15s;max-width:260px}
+#kwtip.on{opacity:1}
+.kwt{background:linear-gradient(#1d1830f2,#0f0c1af2);border:1px solid #c9a24a;border-radius:10px;padding:8px 10px;box-shadow:0 6px 16px #000c;text-align:left;font-size:12.5px;line-height:1.35}
+.kwt p{margin:0 0 5px}.kwt p:last-child{margin:0}.kwt b{color:#ffd98a;display:block;font-family:Cinzel,serif;font-size:12.5px}
+#zoom .kwt{margin-top:10px;max-width:min(320px,86vw)}
+/* bênção */
+.row.bless{gap:12px}.btn.bl{display:flex;flex-direction:column;align-items:center;gap:4px;width:165px;min-height:150px;padding:12px 10px!important;white-space:normal}
+.btn.bl .be{font-size:34px}.btn.bl small{font-size:12px;font-weight:400;opacity:.92}
+@media(max-width:600px){.btn.bl{width:100%;min-height:0;flex-direction:row;text-align:left}.btn.bl .be{font-size:26px}}
+/* histórico */
+.hlist{display:flex;flex-direction:column;gap:5px;width:100%;max-height:56vh;overflow:auto}
+.hrow{display:grid;grid-template-columns:28px 1.4fr 1fr 1fr .9fr;gap:8px;align-items:center;background:#0007;border-radius:8px;padding:6px 10px;text-align:left;border-left:3px solid #c0392b}
+.hrow.w{border-left-color:#ffd34d}.hrow .tag{margin:0;font-size:11.5px}
+@media(max-width:600px){.hrow{grid-template-columns:24px 1fr 1fr;font-size:12px}.hrow .tag{display:none}}
 </style>
 </head>
 <body>
@@ -966,7 +997,7 @@ function desc(d){const a=[];
  return a.join(' ');}
 const TY={atk:'Ataque',skill:'Habilidade',power:'Poder'};
 function txScale(d){const n=desc(d).replace(/<[^>]+>/g,'').length;return n<=30?1:n<=44?.9:n<=58?.8:n<=76?.72:n<=96?.64:.58;}
-function cardHTML(c,o={}){const d=cd(c);return `<div class="card ${d.type} r-${d.rar} el-${VK(d.cls)} ${c.u?'up ':''}${o.cls||''}" ${o.attr||''} ${o.click?`onclick="${o.click}"`:''} title="${d.name}"><span class="shn"></span>
+function cardHTML(c,o={}){const d=cd(c);return `<div class="card ${d.type} r-${d.rar} el-${VK(d.cls)} ${c.u?'up ':''}${o.cls||''}" ${o.attr||''} ${o.click?`onclick="${o.click}"`:''} data-cid="${d.id}${c.u?'+':''}" title="${d.name}"><span class="shn"></span>
 <div class="cost">${d.cost}</div><div class="nm">${d.name}</div><div class="art">${ART['ic_'+d.id]?`<img src="${ART['ic_'+d.id]}" alt="">`:d.art}</div><div class="ty${d.holy?' h2':''}"><span>${TY[d.type]}</span>${d.holy?' <i class="holy">· Sagrado</i>':''}</div><div class="tx" style="--tf:${txScale(d)}">${desc(d)}</div></div>${o.price!=null?`<div class="price">🪙 ${o.price}</div>`:''}`;}
 
 /* ===================== ARTE (reciclada do Sixfold / Gemini) =====================
@@ -1107,6 +1138,60 @@ const has=r=>G.relics.includes(r);
 const relIco=(r,c)=>ART['rl_'+r]?`<img class="rli ${c||''}" src="${ART['rl_'+r]}" alt="${REL[r].e}">`:REL[r].e;
 function gainRelic(r){G.relics.push(r);if(r==='bell'){const l=G.deck.filter(c=>!c.u);if(l.length)l[rnd(l.length)].u=true;}if(r==='purse')G.gold+=35;if(r==='feather'){G.p.mhp+=8;G.p.hp+=8;}}
 
+
+/* ===================== MAPA DA JORNADA ===================== */
+function mapView(){if(!G)return;const H=G.hist||[];const last=H[H.length-1];const inside=last&&last.ch===G.ch&&last.n===G.nodeN;
+ const enN=id=>(typeof EN!=='undefined'&&EN[id]&&EN[id].n)||'';
+ const rows=CH.map((C,c)=>{const st=c<G.ch?'done':c===G.ch?'cur':'lock';let nodes=[];
+  if(st!=='lock'){const hs=H.filter(x=>x.ch===c);
+   if(st==='done'&&!hs.length)for(let i=0;i<C.len;i++)nodes.push(`<i class="mn past" title="Episódio ${i+1}">✔️</i>`);
+   hs.forEach((x,j)=>{if(x.t==='skip')nodes.push(`<i class="mn skip" title="Escada para baixo: ${x.k} episódios pulados">⏬<small>−${x.k}</small></i>`);
+    else if(x.t!=='boss')nodes.push(`<i class="mn past${st==='cur'&&inside&&j===hs.length-1?' here':''}" title="Episódio ${x.room+1}: ${RT[x.t]?RT[x.t].h:''}">${RT[x.t]?RT[x.t].e:'•'}</i>`);});
+   if(st==='cur'){const bossNow=G.doors&&G.doors[0]==='boss';
+    if(!inside&&G.doors&&G.doors.length&&!bossNow)nodes.push(`<i class="mn now" title="Você está aqui: escolha uma porta">📍<span class="opts">${G.doors.map(t=>RT[t]?RT[t].e:'?').join('')}</span></i>`);
+    const left=Math.max(0,C.len-G.room-(inside||(G.doors&&G.doors.length&&!bossNow)?1:0));for(let i=0;i<left;i++)nodes.push(`<i class="mn fut" title="Episódio ainda desconhecido">?</i>`);}
+  }else for(let i=0;i<C.len;i++)nodes.push(`<i class="mn fut lock">?</i>`);
+  const bossDone=st==='done',bossHere=st==='cur'&&((G.doors&&G.doors[0]==='boss')||(inside&&last.t==='boss'));
+  nodes.push(`<i class="mn boss${bossDone?' past':''}${bossHere?' now':''}" title="${bossDone||st==='cur'?'Chefe: '+enN(C.boss):'Chefe desconhecido'}">☠️</i>`);
+  return `<div class="mrow ${st}" style="--mbg:url(${ART['bgc_'+c]||''})"><div class="mhd"><b>Capítulo ${c+1} · ${C.n}</b><span class="tag">${st==='done'?'✔️ Concluído':st==='cur'?'📍 Em andamento':'🔒 Bloqueado'} · ${C.len} episódios + chefe${bossDone?' · ☠️ '+enN(C.boss):''}</span></div><div class="mpath">${nodes.join('<span class="ml"></span>')}</div></div>`;}).join('');
+ modal(`<div class="cpanel wide mapp"><h2>🗺️ Mapa da jornada</h2><p class="tag">Ícones mostram o caminho que você seguiu. “?” são episódios ainda por vir. ☠️ é o chefe de cada capítulo.</p><div class="mrows">${rows}</div>
+ <p class="tag mleg">👣 combate · 👣👣 horda · 🐲 mini-chefe · ✨ tesouro · 🕯️ mercador · ⛲ fonte · 🪜 escadas · ❓ evento · ⏬ episódios pulados</p><button class="btn gold" onclick="closeModal()">Fechar</button></div>`);}
+
+/* ===================== DICAS DE PALAVRAS-CHAVE ===================== */
+const KW=[[/Escudo/,'🛡️ Escudo','Bloqueia dano. Some no início do seu próximo turno, a menos que algo o retenha.'],[/Força/,'💪 Força','Cada ponto aumenta em 1 o dano de cada ataque.'],
+ [/Fraqueza|Fraco/,'🌫️ Fraqueza','Quem está fraco causa 25% menos dano com ataques. Diminui 1 por turno.'],[/Vulnerável/,'💔 Vulnerável','Recebe 50% mais dano de ataques. Diminui 1 por turno.'],
+ [/Exaurir/,'🔥 Exaurir','Depois de jogada, a carta sai do combate até o fim da luta.'],[/Poder:/,'✨ Poder','Fica ativo até o fim do combate.'],[/em todos|todos os inimigos/,'🎯 Em todos','Atinge todos os inimigos de uma vez.'],
+ [/Retém/,'⏳ Retém','Guarda parte do efeito para o próximo turno.'],[/Compr/,'🃏 Comprar','Puxa cartas da pilha de compra para a mão.']];
+function kwList(cid){if(!cid)return [];const up=cid.endsWith('+'),id=up?cid.slice(0,-1):cid;let d;try{d=cd({id,u:up});}catch(e){return [];}if(!d)return [];const t=desc(d);
+ const out=KW.filter(k=>k[0].test(t)).map(k=>[k[1],k[2]]);if(d.holy)out.push(['☀️ Sagrado','Carta de elemento sagrado: pode gerar reações com outros elementos.']);return out;}
+function kwHTML(cid){const l=kwList(cid);return l.length?`<div class="kwt">${l.map(k=>`<p><b>${T(k[0])}</b> ${T(k[1])}</p>`).join('')}</div>`:'';}
+(function(){if(!window.matchMedia||!matchMedia('(hover:hover)').matches)return;const box=document.createElement('div');box.id='kwtip';document.body.appendChild(box);let tm=null,cur=null;
+ document.addEventListener('mouseover',e=>{const c=e.target&&e.target.closest?e.target.closest('.card[data-cid]'):null;if(c===cur)return;cur=c;clearTimeout(tm);box.classList.remove('on');if(!c)return;
+  tm=setTimeout(()=>{const h=kwHTML(c.dataset.cid);if(!h)return;box.innerHTML=h;const r=c.getBoundingClientRect();box.classList.add('on');const bw=box.offsetWidth,bh=box.offsetHeight;
+   let x=r.right+10;if(x+bw>innerWidth-6)x=r.left-bw-10;if(x<6)x=Math.min(innerWidth-bw-6,r.left);let y=Math.max(6,Math.min(innerHeight-bh-6,r.top));if(r.left-bw-10<6&&r.right+bw+10>innerWidth)y=Math.max(6,r.top-bh-8);box.style.left=x+'px';box.style.top=y+'px';},380);});
+ document.addEventListener('scroll',()=>box.classList.remove('on'),true);document.addEventListener('mousedown',()=>box.classList.remove('on'),true);})();
+(function(){const obs=new MutationObserver(()=>{const z=document.getElementById('zoom');if(!z)return;const c=z.querySelector('.card[data-cid]');if(c&&!z.querySelector('.kwt')){const h=kwHTML(c.dataset.cid);if(h)z.insertAdjacentHTML('beforeend',h);}});
+ const go=()=>{const z=document.getElementById('zoom');if(z)obs.observe(z,{childList:true});else setTimeout(go,500);};go();})();
+
+/* ===================== BÊNÇÃO INICIAL ===================== */
+const BLESS=[{e:'❤️',n:'Vigor',d:'+10 de HP máximo.',f:()=>{G.p.mhp+=10;G.p.hp+=10;}},{e:'🪙',n:'Bolsa do Peregrino',d:'+90 de ouro.',f:()=>{G.gold+=90;}},
+ {e:'✂️',n:'Desapego',d:'Remova 1 carta do baralho.',pick:'rem'},{e:'⬆️',n:'Treino',d:'Aprimora 2 cartas aleatórias.',f:()=>{const l=G.deck.filter(c=>!c.u);for(let i=0;i<2&&l.length;i++)l.splice(rnd(l.length),1)[0].u=true;}},
+ {e:'🏺',n:'Relíquia antiga',d:'Ganha 1 relíquia aleatória.',f:()=>{const l=relLeft();if(l.length)gainRelic(l[rnd(l.length)]);}},
+ {e:'💎',n:'Carta rara',d:'Ganha 1 carta rara aleatória da sua classe.',f:()=>{let l=cardsOf('r');if(!l.length)l=cardsOf('u');if(l.length)G.deck.push({id:l[rnd(l.length)].id,u:false});}},
+ {e:'⚖️',n:'Pacto arriscado',d:'Perde 8 de HP máximo e ganha 2 relíquias aleatórias.',f:()=>{G.p.mhp=Math.max(20,G.p.mhp-8);G.p.hp=Math.min(G.p.hp,G.p.mhp);for(let i=0;i<2;i++){const l=relLeft();if(l.length)gainRelic(l[rnd(l.length)]);}}}];
+function blessScreen(){reseed('bless');const idx=[...BLESS.keys()];const ch=[];while(ch.length<3&&idx.length)ch.push(idx.splice(rnd(idx.length),1)[0]);G.blessOpts=ch;
+ show(`<div class="center"><div class="cpanel wide"><p class="tag">Antes de entrar na masmorra</p><h2>✨ Bênção do Eco</h2><p style="max-width:440px">Uma voz antiga ecoa na entrada e oferece um presente para a jornada. Escolha um.</p>
+ <div class="row bless">${ch.map(i=>{const b=BLESS[i];return `<button class="btn bl" onclick="blessPick(${i})"><span class="be">${b.e}</span><b>${b.n}</b><small>${b.d}</small></button>`;}).join('')}</div></div></div>`,'bg_menu');}
+function blessPick(i){const b=BLESS[i];G.blessed=true;sfx('buff');if(b.pick==='rem'){evPick('Escolha uma carta para remover',G.deck.map((_,k)=>k),k=>{G.deck.splice(k,1);G.removed=(G.removed||0)+1;_chapterIntro();});return;}b.f&&b.f();_chapterIntro();}
+
+/* ===================== HISTÓRICO DE JORNADAS ===================== */
+function histAdd(win){try{if(!G||G.mp||G.tut)return;const l=JSON.parse(localStorage.getItem('torre_hist')||'[]');l.unshift({d:Date.now(),k:G.k,ch:G.ch+1,ep:Math.min(G.room+1,CH[G.ch].len),win:!!win,deck:G.deck.length,rel:G.relics.length,trail:G.evo&&G.evo.trail||null,daily:!!G.daily});localStorage.setItem('torre_hist',JSON.stringify(l.slice(0,30)));}catch(e){}}
+function histView(){let l=[];try{l=JSON.parse(localStorage.getItem('torre_hist')||'[]');}catch(e){}
+ const w=l.filter(x=>x.win).length;
+ modal(`<div class="cpanel wide"><h2>📜 Histórico de jornadas</h2><p class="tag">${l.length?`${l.length} jornadas registradas · ${w} vitórias`:'Nenhuma jornada terminada ainda.'}</p>
+ <div class="hlist">${l.map(x=>`<div class="hrow ${x.win?'w':'l'}"><span>${x.win?'🏆':'💀'}</span><b>${CLS[x.k]?CLS[x.k].e+' '+CLS[x.k].n:x.k}</b><span>${x.win?'Vitória':`Cap. ${x.ch} · ep. ${x.ep}`}</span><span class="tag">🃏 ${x.deck} · 🏺 ${x.rel}${x.daily?' · 📅':''}</span><span class="tag">${new Date(x.d).toLocaleDateString()}</span></div>`).join('')}</div>
+ <button class="btn gold" onclick="${G?'gameMenu()':'optMenu()'}">Voltar</button></div>`);}
+
 /* ===================== ESTADO ===================== */
 let G=null;
 const best=()=>{try{return JSON.parse(localStorage.getItem('torre_best'))||{wins:0,ch:0}}catch(e){return{wins:0,ch:0}}};
@@ -1164,7 +1249,7 @@ const pjEsc=s=>String(s).replace(/[<>&"']/g,'');
 const pjId=()=>Math.random().toString(36).slice(2,10);
 function pjEvoTxt(c){const e=c.evo;if(!e||!e.t)return '';const C=EVO[c.k];if(e.t>=2&&e.trail&&C.trails[e.trail])return (e.t>=3?C.trails[e.trail].t3:C.trails[e.trail].t2).n;return C.t1.n;}
 function pjSync(){const c=PJ.cur();if(c&&OL.ws&&OL.me)olSend({t:'char',id:c.id,name:c.name,k:c.k,evo:c.evo,best:c.best});}
-function snap(){return JSON.parse(JSON.stringify({p:G.p,gold:G.gold,deck:G.deck,relics:G.relics,ch:G.ch,room:G.room,doors:G.doors,hard:G.hard,upUsed:G.upUsed,removed:G.removed,evo:G.evo,evSeen:G.evSeen,nodeN:G.nodeN}));}
+function snap(){return JSON.parse(JSON.stringify({p:G.p,gold:G.gold,deck:G.deck,relics:G.relics,ch:G.ch,room:G.room,doors:G.doors,hard:G.hard,upUsed:G.upUsed,removed:G.removed,evo:G.evo,evSeen:G.evSeen,nodeN:G.nodeN,hist:G.hist||[],blessed:!!G.blessed}));}
 function pjSave(ck){if(!G||!G.pj||G.mp||G.daily)return;const o=PJ.load(),c=o.list.find(x=>x.id===G.pj);if(!c)return;const s=snap();if(ck)s.doors=[];c.run=s;if(ck)c.ckpt=JSON.parse(JSON.stringify(s));
  c.best=Math.max(c.best||0,G.ch+1);const e=G.evo;if(e&&(e.t||0)>=((c.evo&&c.evo.t)||0))c.evo={t:e.t||0,trail:e.trail||null};PJ.save(o);pjSync();}
 function pjDefeat(){const o=PJ.load(),c=o.list.find(x=>x.id===G.pj);let ch=0;if(c){c.deaths=(c.deaths||0)+1;c.run=c.ckpt?JSON.parse(JSON.stringify(c.ckpt)):null;ch=c.run?c.run.ch:0;PJ.save(o);}
@@ -1195,7 +1280,7 @@ let MOOD='';function show(h,bg){fxSync();try{MUS.set(G?(MOOD||'map'):'menu',G?CH
 function updTop(){if(G&&G.mp)mpProgress();if(!G){$('#top').innerHTML='<h3>🏯 Masmorra dos Ecos</h3>';return;}
  $('#top').innerHTML=`<b class="cz">${G.tut?'🎓 Aprendiz':CLS[G.k].e+' '+CLS[G.k].n}</b><span>❤️ ${G.p.hp}/${G.p.mhp}</span><span>🪙 ${G.gold}</span><span>📍 Cap. ${G.ch+1} · Episódio ${Math.min(G.room+1,CH[G.ch].len)}/${CH[G.ch].len}</span>
  ${evoBadge()}<span>${G.relics.map(r=>`<span class="relic" title="${REL[r].n}: ${REL[r].d}">${relIco(r)}</span>`).join(' ')}</span><span class="sp"></span>
- <button class="btn sm" onclick="viewPile('deck')">🃏 Baralho (${G.deck.length})</button>${G.mp&&G.mp.party?`<button class="btn sm" onclick="partyView()">👥 ${G.mp.party.members.length}</button>`:''}<button class="btn sm" onclick="gameMenu()">☰ Menu</button>`;}
+ <button class="btn sm" onclick="mapView()">🗺️ Mapa</button><button class="btn sm" onclick="viewPile('deck')">🃏 Baralho (${G.deck.length})</button>${G.mp&&G.mp.party?`<button class="btn sm" onclick="partyView()">👥 ${G.mp.party.members.length}</button>`:''}<button class="btn sm" onclick="gameMenu()">☰ Menu</button>`;}
 function modal(h){const m=$('#modal');m.innerHTML=h;m.classList.add('on');}
 function closeModal(){const m=$('#modal');m.classList.remove('on');delete m.dataset.menu;}
 function msg(t){const s=$('#screen');const d=document.createElement('div');d.className='msg';d.textContent=t;s.appendChild(d);setTimeout(()=>d.remove(),1100);}
@@ -1447,13 +1532,13 @@ function title(){G=null;closeModal();const b=best();
  <button class="btn mbtn" onclick="olMenu()">🌐 Online</button>
  <button class="btn mbtn" onclick="howTo()">📖 Como jogar</button>
  <button class="btn optb" onclick="optMenu()">⚙️ Opções</button></div>`,'bg_menu');}
-function optMenu(){modal(`<div class="cpanel"><h2>Opções</h2><div><p class="tag">Idioma</p><div class="langs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${langBtns()}</div></div><div>${soundBtn()}</div><button class="btn gold" style="width:240px" onclick="closeModal()">Fechar</button></div>`);$('#modal').dataset.menu='opt';}
+function optMenu(){modal(`<div class="cpanel"><h2>Opções</h2><div><p class="tag">Idioma</p><div class="langs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${langBtns()}</div></div><div>${soundBtn()}</div><button class="btn" style="width:240px" onclick="histView()">📜 Histórico de jornadas</button><button class="btn gold" style="width:240px" onclick="closeModal()">Fechar</button></div>`);$('#modal').dataset.menu='opt';}
 function heroSelect(){show(`<div class="center"><h2>Escolha seu herói</h2><div class="row">${Object.keys(CLS).map(k=>`<div style="background:#161a2b;border:2px solid #6a58c8;border-radius:12px;padding:16px;width:200px;cursor:pointer" onclick="newRun('${k}')">
  <div style="font-size:54px">${CLS[k].e}</div><h3>${CLS[k].n}</h3><p class="tag">Veio: ${CLS[k].v}</p><p class="tag">❤️ ${CLS[k].hp} HP<br>${CLS[k].d}</p></div>`).join('')}</div><button class="btn" onclick="window.title()">Voltar</button></div>`);}
 function howTo(){const was=$('#modal').dataset.menu;modal(`<h2>Como jogar</h2><div style="max-width:560px;display:flex;flex-direction:column;gap:12px;text-align:left"><p>Cada turno você tem 3 de Energia para jogar cartas. Clique numa carta para usá-la (em ataques com vários inimigos, escolha o alvo).</p><p>Acima de cada inimigo aparece a sua próxima ação: ⚔️ dano, 🛡️ escudo, 💪 força. O Escudo bloqueia dano e some no início do seu turno.</p><p>Fraqueza reduz o dano causado em 25%. Vulnerável aumenta o dano recebido em 50%.</p><p>Cada escolha de caminho é um episódio: monstros, hordas, mini-chefes, tesouros, mercadores, fontes ou escadas.</p><p>A vida só se recupera nas fontes. Ao derrotar o chefe do capítulo você bebe de uma fonte especial: cura total e +8 HP máximo.</p></div><button class="btn" onclick="${G?'gameMenu()':'closeModal()'}">Fechar</button>`);}
 function gameMenu(){const m=$('#modal');modal(`<div class="cpanel"><h2>Menu</h2><button class="btn gold mbtn" style="width:280px" onclick="closeModal()">Continuar jogo</button>
  <div><p class="tag">Idioma</p><div class="langs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${langBtns()}</div></div><div>${soundBtn()}</div>
- <button class="btn" style="width:280px" onclick="howTo()">📖 Como jogar</button>
+ <button class="btn" style="width:280px" onclick="mapView()">🗺️ Mapa da jornada</button><button class="btn" style="width:280px" onclick="howTo()">📖 Como jogar</button>
  <button class="btn" style="width:280px" onclick="quitAsk()">Abandonar e voltar ao menu</button></div>`);m.dataset.menu='1';}
 function quitAsk(){modal(`<div class="cpanel"><h2>Abandonar e voltar ao menu</h2>${G&&G.pj?'<p>Tem certeza?</p><p>Seu progresso até o último ponto de salvamento fica guardado.</p>':'<p>Tem certeza? Você perderá a jornada atual.</p>'}<div class="row"><button class="btn gold" onclick="if(G&&G.mp)partyLeave();else window.title()">Sim, abandonar</button><button class="btn" onclick="gameMenu()">Cancelar</button></div></div>`);}
 function updMenuModal(){const m=$('#modal');if(m.classList.contains('on')&&m.dataset.menu)gameMenu();}
@@ -1475,7 +1560,8 @@ const CH=[
 ];
 const DN={porta:'Porta',caverna:'Caverna',fenda:'Fenda',deserto:'Porta',gelo:'Caverna',sagrado:'Porta'};
 const RT={fight:{e:'👣',h:'Ruído de passos'},horde:{e:'👣👣',h:'Muitos passos ecoam'},mini:{e:'🐲',h:'Um rugido profundo'},treasure:{e:'✨',h:'Um brilho dourado'},shop:{e:'🕯️',h:'Luz de mercador'},food:{e:'⛲',h:'Som de água corrente'},stairs:{e:'🪜',h:'Degraus em espiral'},event:{e:'❓',h:"Um sussurro vindo do escuro"},boss:{e:'☠️',h:'O covil do chefe'}};
-function chapterIntro(){const C=CH[G.ch];G.room=0;G.doors=[];pjSave(true);G.shop=null;G.hard=false;G.upUsed=false;
+function chapterIntro(){if(G&&G.ch===0&&!G.blessed&&!G.tut&&!G.mp&&!(G.hist&&G.hist.length))return blessScreen();_chapterIntro();}
+function _chapterIntro(){const C=CH[G.ch];G.room=0;G.doors=[];pjSave(true);G.shop=null;G.hard=false;G.upUsed=false;
  gate(()=>show(`<div class="center"><p class="tag">Capítulo ${G.ch+1} de ${CH.length}</p><h1 class="big">${C.n}</h1><p style="max-width:460px">${C.intro}</p><button class="btn gold" onclick="genDoors()">Entrar ➜</button></div>`,'bg_map'));}
 function genDoors(forceTypes){const C=CH[G.ch];G.nodeN=(G.nodeN||0)+1;reseed('d'+G.ch+'_'+G.room+'_'+G.nodeN);
  if(G.room>=C.len){G.doors=['boss'];return showDoors();}
@@ -1505,7 +1591,7 @@ const HS={fight:()=>{[0,.32,.64,.96].forEach((d,i)=>_step(d,.5+i*.17,i%2?1.05:.9
  event:()=>{_nzd(1.1,2400,.08,'bandpass',0,.45);_nzd(.9,3400,.05,'bandpass',.35,.35);_tone(330,300,1.1,'sine',.025,.1)},
  boss:()=>{_nzd(1.1,420,.3,'lowpass',0,.12);_tone(82,48,1.1,'sawtooth',.12);_tone(123,70,1,'square',.04,.05)}};
 function doorHover(k){if(MUTE||window.FAST)return;const t=Date.now();if(k===_dk&&t-_dh<1300)return;if(t-_dh<150)return;_dh=t;_dk=k;try{(HS[k]||HS.fight)();}catch(e){}}
-function enterDoor(i){const t=G.doors[i],C=CH[G.ch];G.node=t;reseed('e'+G.ch+'_'+G.room+'_'+G.nodeN+'_'+i);snd(400,.1,'triangle');
+function enterDoor(i){const t=G.doors[i],C=CH[G.ch];G.node=t;(G.hist=G.hist||[]).push({ch:G.ch,room:G.room,t,n:G.nodeN});reseed('e'+G.ch+'_'+G.room+'_'+G.nodeN+'_'+i);snd(400,.1,'triangle');
  if(t==='fight')fightGo([pick(C.single)],'fight');
  else if(t==='horde')fightGo(pick(C.horde),'horde');
  else if(t==='mini')fightGo([pick(C.mini)],'mini');
@@ -1559,7 +1645,7 @@ function showStairs(){const left=CH[G.ch].len-G.room;
  <div class="stp" onclick="stairsDown()" onmouseenter="doorHover('stairs')"><div class="sim" style="background-image:url(${ART.st_down})"></div><b>⬇️ Descer</b><small>Pula 2 episódios, mas o próximo trecho é perigoso (mais recompensa)</small></div>
  <div class="stp" onclick="nextRoom()" onmouseenter="doorHover('fight')"><div class="sim fw" style="background-image:url(${ART['door_'+dk]||ART.door_porta})"></div><b>➡️ Seguir em frente</b><small>Ignora as escadas e avança 1 episódio</small></div></div></div>`,'bg_map');}
 function stairsUp(){G.upUsed=true;G.upBack=true;if(rand()<.6)showFood();else showTreasure();}
-function stairsDown(){G.room=Math.min(CH[G.ch].len,G.room+2);G.hard=G.room<CH[G.ch].len;G.bonus=true;genDoors();}
+function stairsDown(){(G.hist=G.hist||[]).push({ch:G.ch,room:G.room,t:'skip',k:Math.min(CH[G.ch].len,G.room+2)-G.room});G.room=Math.min(CH[G.ch].len,G.room+2);G.hard=G.room<CH[G.ch].len;G.bonus=true;genDoors();}
 /* comida */
 const FOODS=[{n:'A fonte está rasa',p:.2,w:40},{n:'A fonte borbulha com força',p:.3,w:40},{n:'A fonte transborda de energia',p:.45,w:20}];
 function leaveRoom(){if(G.upBack){G.upBack=false;genDoors();}else nextRoom();}
@@ -1870,10 +1956,10 @@ function showFountain(){MOOD='rest';const el=CH[G.ch].el,key=ART['fonte_'+el]?'f
 function drinkFountain(){G.p.mhp+=8;G.p.hp=G.p.mhp;snd(660,.3,'sine');G.shop=null;G.shopMode='boss';showShop();}
 function pickCard(id){G.deck.push({id,u:false});G.rw.picked=true;snd(800,.1,'triangle');showReward();}
 function takeRelic(){gainRelic(G.rw.relic);G.rw.rtaken=true;snd(900,.2,'triangle');showReward();}
-function defeat(){if(!G||!G.c)return;sfx('lose');if(G.tut)return tutLose();saveBest(false);G.c=null;if(G.mp){olSend({t:'dead'});return spectate();}
+function defeat(){if(!G||!G.c)return;sfx('lose');if(G.tut)return tutLose();histAdd(false);saveBest(false);G.c=null;if(G.mp){olSend({t:'dead'});return spectate();}
  if(G.pj)return pjDefeat();
  show(`<div class="center"><h1 class="big" style="color:#c0392b">DERROTA</h1><p>Você caiu no Capítulo ${G.ch+1}, episódio ${G.room+1}.</p>${dEnd(false)}<button class="btn gold" onclick="window.title()">Nova jornada</button></div>`);}
-function victory(){G.c=null;if(G.mp)olSend({t:'done',ch:G.ch});
+function victory(){G.c=null;histAdd(true);if(G.mp)olSend({t:'done',ch:G.ch});
  if(G.pj){pjWin();return;}
  show(`<div class="center"><h1 class="big" style="color:#ffd34d">VITÓRIA!</h1><p>Você atravessou todos os capítulos da masmorra!</p><p class="tag">Baralho final: ${G.deck.length} cartas · Relíquias: ${G.relics.length}</p>${dEnd(true)}<button class="btn gold" onclick="window.title()">Jogar de novo</button></div>`);}
 
@@ -2733,6 +2819,63 @@ const D=[
 ['Pegar relíquia','Take relic','Взять реликвию','レリックを取る'],
 ['Relíquia encontrada','Relic found','Найдена реликвия','レリック発見'],
 ['Novo personagem','New character','Новый персонаж','新しいキャラクター'],
+['🗺️ Mapa','🗺️ Map','🗺️ Карта','🗺️ マップ'],
+['🗺️ Mapa da jornada','🗺️ Journey map','🗺️ Карта похода','🗺️ 旅のマップ'],
+['Ícones mostram o caminho que você seguiu. “?” são episódios ainda por vir. ☠️ é o chefe de cada capítulo.','Icons show the path you took. “?” are episodes still ahead. ☠️ is each chapter’s boss.','Значки показывают пройденный путь. «?» — эпизоды впереди. ☠️ — босс каждой главы.','アイコンは通った道です。「?」はこれからのエピソード、☠️は各章のボスです。'],
+['👣 combate','👣 combat','👣 бой','👣 戦闘'],
+['👣👣 horda','👣👣 horde','👣👣 орда','👣👣 群れ'],
+['🐲 mini-chefe','🐲 mini-boss','🐲 мини-босс','🐲 中ボス'],
+['✨ tesouro','✨ treasure','✨ сокровище','✨ 宝'],
+['🕯️ mercador','🕯️ merchant','🕯️ торговец','🕯️ 商人'],
+['⛲ fonte','⛲ fountain','⛲ фонтан','⛲ 泉'],
+['🪜 escadas','🪜 stairs','🪜 лестница','🪜 階段'],
+['❓ evento','❓ event','❓ событие','❓ イベント'],
+['⏬ episódios pulados','⏬ skipped episodes','⏬ пропущенные эпизоды','⏬ 飛ばしたエピソード'],
+['✔️ Concluído','✔️ Completed','✔️ Пройдено','✔️ クリア'],
+['📍 Em andamento','📍 In progress','📍 В процессе','📍 進行中'],
+['🔒 Bloqueado','🔒 Locked','🔒 Закрыто','🔒 ロック'],
+['{1} episódios + chefe','{1} episodes + boss','{1} эпизодов + босс','{1}エピソード+ボス'],
+['Antes de entrar na masmorra','Before entering the dungeon','Перед входом в подземелье','ダンジョンに入る前に'],
+['✨ Bênção do Eco','✨ Blessing of the Echo','✨ Благословение Эха','✨ 残響の祝福'],
+['Uma voz antiga ecoa na entrada e oferece um presente para a jornada. Escolha um.','An ancient voice echoes at the entrance and offers a gift for the journey. Choose one.','Древний голос звучит у входа и предлагает дар в дорогу. Выберите один.','入口で古の声が響き、旅の贈り物を差し出す。ひとつ選べ。'],
+['Vigor','Vigor','Бодрость','活力'],
+['+10 de HP máximo.','+10 max HP.','+10 к макс. ЗДР.','最大HP+10。'],
+['Bolsa do Peregrino','Pilgrim’s Purse','Кошель паломника','巡礼者の財布'],
+['+90 de ouro.','+90 gold.','+90 золота.','ゴールド+90。'],
+['Desapego','Letting Go','Отречение','手放し'],
+['Remova 1 carta do baralho.','Remove 1 card from your deck.','Уберите 1 карту из колоды.','デッキからカードを1枚取り除く。'],
+['Treino','Training','Тренировка','訓練'],
+['Aprimora 2 cartas aleatórias.','Upgrade 2 random cards.','Улучшает 2 случайные карты.','ランダムなカード2枚を強化。'],
+['Relíquia antiga','Ancient Relic','Древняя реликвия','古のレリック'],
+['Ganha 1 relíquia aleatória.','Gain 1 random relic.','Получите 1 случайную реликвию.','ランダムなレリックを1つ得る。'],
+['Carta rara','Rare Card','Редкая карта','レアカード'],
+['Ganha 1 carta rara aleatória da sua classe.','Gain 1 random rare card of your class.','Получите 1 случайную редкую карту класса.','自分のクラスのランダムなレアカードを1枚得る。'],
+['Pacto arriscado','Risky Pact','Рискованный пакт','危険な契約'],
+['Perde 8 de HP máximo e ganha 2 relíquias aleatórias.','Lose 8 max HP and gain 2 random relics.','Теряете 8 макс. ЗДР и получаете 2 случайные реликвии.','最大HPを8失い、ランダムなレリックを2つ得る。'],
+['Escolha uma carta para remover','Choose a card to remove','Выберите карту для удаления','取り除くカードを選ぶ'],
+['📜 Histórico de jornadas','📜 Journey history','📜 История походов','📜 旅の記録'],
+['{1} jornadas registradas','{1} journeys recorded','Записано походов: {1}','記録された旅:{1}'],
+['{1} vitórias','{1} wins','Побед: {1}','勝利:{1}'],
+['Nenhuma jornada terminada ainda.','No finished journeys yet.','Завершённых походов пока нет.','終わった旅はまだありません。'],
+['🛡️ Escudo','🛡️ Block','🛡️ Щит','🛡️ シールド'],
+['Bloqueia dano. Some no início do seu próximo turno, a menos que algo o retenha.','Blocks damage. Fades at the start of your next turn unless something retains it.','Блокирует урон. Исчезает в начале следующего хода, если его ничто не удерживает.','ダメージを防ぐ。何かで保持しない限り、次のターン開始時に消える。'],
+['💪 Força','💪 Strength','💪 Сила','💪 筋力'],
+['Cada ponto aumenta em 1 o dano de cada ataque.','Each point adds 1 damage to every attack.','Каждое очко добавляет 1 урона каждой атаке.','1ポイントごとに攻撃のダメージ+1。'],
+['🌫️ Fraqueza','🌫️ Weak','🌫️ Слабость','🌫️ 弱体'],
+['Quem está fraco causa 25% menos dano com ataques. Diminui 1 por turno.','Weakened units deal 25% less attack damage. Decreases by 1 each turn.','Ослабленные наносят на 25% меньше урона атаками. Уменьшается на 1 за ход.','弱体中は攻撃ダメージが25%減る。毎ターン1減る。'],
+['💔 Vulnerável','💔 Vulnerable','💔 Уязвимость','💔 脆弱'],
+['Recebe 50% mais dano de ataques. Diminui 1 por turno.','Takes 50% more damage from attacks. Decreases by 1 each turn.','Получает на 50% больше урона от атак. Уменьшается на 1 за ход.','攻撃から受けるダメージが50%増える。毎ターン1減る。'],
+['🔥 Exaurir','🔥 Exhaust','🔥 Истощение','🔥 廃棄'],
+['Depois de jogada, a carta sai do combate até o fim da luta.','After being played, the card is removed until the end of combat.','После розыгрыша карта убирается до конца боя.','使用後、そのカードは戦闘終了まで除外される。'],
+['✨ Poder','✨ Power','✨ Сила-эффект','✨ パワー'],
+['Fica ativo até o fim do combate.','Stays active until the end of combat.','Действует до конца боя.','戦闘終了まで効果が続く。'],
+['🎯 Em todos','🎯 All enemies','🎯 По всем','🎯 全体'],
+['Atinge todos os inimigos de uma vez.','Hits every enemy at once.','Поражает всех врагов сразу.','すべての敵に同時に当たる。'],
+['⏳ Retém','⏳ Retain','⏳ Удержание','⏳ 保持'],
+['Guarda parte do efeito para o próximo turno.','Keeps part of the effect for the next turn.','Сохраняет часть эффекта на следующий ход.','効果の一部を次のターンに持ち越す。'],
+['🃏 Comprar','🃏 Draw','🃏 Добор','🃏 ドロー'],
+['Puxa cartas da pilha de compra para a mão.','Pulls cards from the draw pile into your hand.','Берёт карты из колоды добора в руку.','山札から手札にカードを引く。'],
+['Carta de elemento sagrado: pode gerar reações com outros elementos.','Holy element card: can trigger reactions with other elements.','Карта святой стихии: может вызывать реакции с другими стихиями.','聖属性のカード:他の属性と反応を起こせる。'],
 ['Ataque','Attack','Атака','アタック'],['Habilidade','Skill','Навык','スキル'],['Poder','Power','Сила духа','パワー'],
 ['Dano = seu Escudo.','Damage = your Block.','Наносит урон, равный вашему щиту.','自分のシールドと同じダメージを与える。'],
 ['Causa {1} de dano.','Deal {1} damage.','Наносит {1} урона.','{1}ダメージを与える。'],
