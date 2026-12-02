@@ -712,6 +712,31 @@ img.sci{width:1.5em;height:1.5em;object-fit:contain;vertical-align:-.4em;filter:
 body .card[class*="el-"] .tx{padding:2% 5%!important;line-height:1.14;text-wrap:balance}
 body .card[class*="el-"] .tx.jl{text-align:justify!important;text-align-last:center;-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:7 3 3;text-wrap:pretty;word-spacing:-.02em;padding:2% 3%!important}
 body .card[class*="el-"] .tx>*{text-align:inherit}
+
+/* barra superior no estilo da classe */
+#top{--ca:#d9b25c;--cg:#8a6a2a55;position:relative;z-index:30;min-height:46px;box-sizing:border-box;gap:10px;padding:6px 16px 8px;font-family:inherit;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 16%,#14111d) 0,#0d0b14 70%,#08070d 100%);border-bottom:2px solid color-mix(in srgb,var(--ca) 75%,#000);
+ box-shadow:0 3px 16px color-mix(in srgb,var(--ca) 30%,transparent),inset 0 1px 0 color-mix(in srgb,var(--ca) 35%,transparent),inset 0 -8px 14px #0007}
+body[data-cls=g] #top{--ca:#c79a55}body[data-cls=m] #top{--ca:#7fc8ff}body[data-cls=fo] #top{--ca:#ff7a3a}body[data-cls=ag] #top{--ca:#3fd8e0}body[data-cls=lu] #top{--ca:#ffd970}body[data-cls=tr] #top{--ca:#b070ff}
+#top::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(90deg,transparent 0 3px,#ffffff05 3px 4px),radial-gradient(ellipse at 12% 0,color-mix(in srgb,var(--ca) 22%,transparent),transparent 55%)}
+#top::after{content:"◆";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-size:12px;line-height:14px;color:var(--ca);text-shadow:0 0 8px var(--ca);padding:0 26px;
+ background:linear-gradient(90deg,transparent,#0d0b14 30%,#0d0b14 70%,transparent);pointer-events:none}
+#top>*{position:relative}
+#top .tbme{width:34px;height:34px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;
+ background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ca) 35%,#2a2440),#110e1a 72%);border:2px solid var(--ca);box-shadow:0 0 10px color-mix(in srgb,var(--ca) 55%,transparent),inset 0 0 6px #000}
+#top .tbn{font-family:Cinzel,serif;font-size:16px;letter-spacing:.5px;color:#fff3dc;text-shadow:0 0 10px color-mix(in srgb,var(--ca) 70%,transparent),0 1px 2px #000;margin-right:4px}
+#top .tpill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px 0 6px;border-radius:14px;background:linear-gradient(180deg,#1d1828,#0e0c15);
+ border:1px solid color-mix(in srgb,var(--ca) 55%,#000);box-shadow:inset 0 1px 0 #ffffff12,inset 0 -2px 4px #0008,0 1px 3px #000a;color:#f1ead8;font-weight:600}
+#top .tpill>i{font-style:normal;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:#0007;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ca) 40%,transparent)}
+#top .tbbar{display:inline-block;width:58px;height:6px;border-radius:3px;background:#2a0d12;box-shadow:inset 0 1px 2px #000;overflow:hidden}
+#top .tbbar>span{display:block;height:100%;background:linear-gradient(90deg,#b8122a,#ff4d5e);box-shadow:0 0 6px #ff4d5e}
+#top .tbloc{font-weight:500;color:#d9d2e8}
+#top .btn.sm{font-family:Cinzel,serif;font-weight:700;letter-spacing:.3px;height:30px;padding:0 12px;border-radius:7px;color:#fff3dc;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 22%,#221c30),#0f0c17);border:1px solid var(--ca);box-shadow:inset 0 1px 0 #ffffff1c,0 0 8px color-mix(in srgb,var(--ca) 35%,transparent),0 2px 4px #000a}
+#top .btn.sm:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--ca) 38%,#221c30),#15111f);box-shadow:inset 0 1px 0 #ffffff26,0 0 14px var(--ca)}
+#top h3{font-family:Cinzel,serif;margin:4px 0;color:#fff3dc;text-shadow:0 0 10px var(--ca)}
+#top .relic{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ca) 60%,transparent))}
+@media(max-width:700px){#top{min-height:0;padding:4px 8px 6px;gap:4px 6px}#top .tbme{width:24px;height:24px;font-size:13px}#top .tbn{font-size:12px}#top .tpill{height:22px;padding:0 8px 0 3px;gap:3px}#top .tpill>i{width:16px;height:16px;font-size:10px}#top .tbbar{width:30px}#top .btn.sm{height:24px;padding:0 7px}#top::after{display:none}}
 </style>
 </head>
 <body>
@@ -1511,7 +1536,8 @@ function pjDel(id){const o=PJ.load();o.list=o.list.filter(c=>c.id!==id);if(o.sel
 /* ===================== UI BASE ===================== */
 let MOOD='';function show(h,bg){fxSync();try{MUS.set(G?(MOOD||'map'):'menu',G?CH[G.ch].el:'terra');}catch(e){}MOOD='';const sc=$('#screen');sc.innerHTML=h;try{document.body.dataset.cls=G&&!G.tut&&CLS[G.k]?VK(G.k):'';document.body.dataset.ch=G?G.ch%6:'';}catch(e){}sc.style.cssText=bg?artBg(bg):(G?artBg('cls'):'');updTop();}
 function updTop(){if(G&&G.mp)mpProgress();try{achTick();}catch(e){}if(!G){$('#top').innerHTML='<h3>🏯 Masmorra dos Ecos</h3>';return;}
- $('#top').innerHTML=`<b class="cz">${G.tut?'🎓 Aprendiz':CLS[G.k].e+' '+CLS[G.k].n}</b><span>❤️ ${G.p.hp}/${G.p.mhp}</span><span>🪙 ${G.gold}</span><span>📍 Cap. ${G.ch+1} · Episódio ${Math.min(G.room+1,CH[G.ch].len)}/${CH[G.ch].len}</span>
+ const hpp=Math.max(0,Math.min(100,G.p.hp/G.p.mhp*100));
+ $('#top').innerHTML=`<span class="tbme">${G.tut?'🎓':CLS[G.k].e}</span><b class="cz tbn">${G.tut?'Aprendiz':CLS[G.k].n}</b><span class="tpill tbhp" title="Vida"><i>❤️</i><span class="tbv">${G.p.hp}/${G.p.mhp}</span><span class="tbbar"><span style="width:${hpp}%"></span></span></span><span class="tpill" title="Ouro"><i>🪙</i><span class="tbv">${G.gold}</span></span><span class="tpill tbloc"><i>📍</i><span>Cap. ${G.ch+1} · Episódio ${Math.min(G.room+1,CH[G.ch].len)}/${CH[G.ch].len}</span></span>
  ${evoBadge()}${G.asc&&!G.daily&&!G.mp?`<span class="ascb" title="Ascensão ${G.asc}">🔺${G.asc}</span>`:''}${!G.mp&&!G.c&&(G.scr||[]).length?`<span class="scrs top">${scrSlots(false)}</span>`:''}<span>${G.relics.map(r=>`<span class="relic" title="${REL[r].n}: ${REL[r].d}">${relIco(r)}</span>`).join(' ')}</span><span class="sp"></span>
  <button class="btn sm" onclick="mapView()">🗺️ Mapa</button><button class="btn sm" onclick="viewPile('deck')">🃏 Baralho (${G.deck.length})</button>${G.mp&&G.mp.party?`<button class="btn sm" onclick="partyView()">👥 ${G.mp.party.members.length}</button>`:''}<button class="btn sm" onclick="gameMenu()">☰ Menu</button>`;}
 function modal(h){const m=$('#modal');m.innerHTML=h;m.classList.add('on');}
