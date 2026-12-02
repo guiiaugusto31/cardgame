@@ -739,6 +739,7 @@ body[data-cls=g] #top{--ca:#c79a55}body[data-cls=m] #top{--ca:#7fc8ff}body[data-
 @media(max-width:700px){#top{min-height:0;padding:4px 8px 6px;gap:4px 6px}#top .tbme{width:24px;height:24px;font-size:13px}#top .tbn{font-size:12px}#top .tpill{height:22px;padding:0 8px 0 3px;gap:3px}#top .tpill>i{width:16px;height:16px;font-size:10px}#top .tbbar{width:30px}#top .btn.sm{height:24px;padding:0 7px}#top::after{display:none}}
 .card .nm{white-space:nowrap;overflow:hidden;text-overflow:clip}
 .card .tx .txi{display:block;width:100%}
+.card .tx{justify-content:flex-start!important}.card .tx .txi{text-align:left!important;text-align-last:auto!important;hyphens:manual!important;padding:0 4px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -1133,8 +1134,8 @@ function desc(d){const a=[];
  if(d.strip)a.push(d.aoe?'Remove o Escudo de todos.':'Remove o Escudo do alvo.');if(d.stripdmg)a.push('Dano extra = Escudo removido.');if(d.spend)a.push('Gasta todo o Escudo.');
  if(d.dmg&&!d.bodyslam)a.push(`Causa ${d.dmg}${d.hits>1?'×'+d.hits:''} de dano${d.aoe?' em todos':''}.`);
  if(d.blk)a.push(`Ganha ${d.blk} de Escudo.`);if(d.gblk)a.push(`Todos ganham ${d.gblk} de Escudo.`);if(d.retain)a.push('Retém o Escudo.');if(d.sac)a.push(`Sacrifício: -${Math.round(d.sac*100)}% vida máx.; dano ×1.5.`);
- if(d.weak)a.push(`Aplica ${d.weak} Fraqueza${d.aoe?' em todos':''}.`);
- if(d.vuln)a.push(`Aplica ${d.vuln} Vulnerável${d.aoe?' em todos':''}.`);
+ if(d.weak&&d.vuln)a.push(`Aplica ${d.weak} Fraqueza e ${d.vuln} Vulnerável${d.aoe?' em todos':''}.`);else if(d.weak)a.push(`Aplica ${d.weak} Fraqueza${d.aoe?' em todos':''}.`);
+ if(d.vuln&&!d.weak)a.push(`Aplica ${d.vuln} Vulnerável${d.aoe?' em todos':''}.`);
  if(d.heal)a.push(`Cura ${d.heal} HP.`);
  if(d.draw)a.push(`Compre ${d.draw}.`);
  if(d.nrg)a.push(`Ganha ${d.nrg} Energia.`);
@@ -1163,7 +1164,7 @@ function desc(d){const a=[];
 const TY={atk:'Ataque',skill:'Habilidade',power:'Poder'};
 function txScale(d){const n=desc(d).replace(/<[^>]+>/g,'').length;return n<=30?1:n<=44?.9:n<=58?.8:n<=76?.72:n<=96?.64:.58;}
 function cardHTML(c,o={}){const d=cd(c);return `<div class="card ${d.type} r-${d.rar} el-${VK(d.cls)} ${c.u?'up ':''}${o.cls||''}" ${o.attr||''} ${o.click?`onclick="${o.click}"`:''} data-cid="${d.id}${c.u?'+':''}" title="${d.name}"><span class="shn"></span>
-<div class="cost">${d.xcost?'X':d.cost}</div><div class="nm">${d.name}</div><div class="art">${ART['ic_'+d.id]?`<img src="${ART['ic_'+d.id]}" alt="">`:d.art}</div><div class="ty${d.holy?' h2':''}"><span>${TY[d.type]}</span>${d.holy?' <i class="holy">· Sagrado</i>':''}</div><div class="tx${desc(d).length>58?' jl':''}" style="--tf:${txScale(d)}"><span class="txi">${desc(d)}</span></div></div>${o.price!=null?`<div class="price">🪙 ${o.price}</div>`:''}`;}
+<div class="cost">${d.xcost?'X':d.cost}</div><div class="nm">${d.name}</div><div class="art">${ART['ic_'+d.id]?`<img src="${ART['ic_'+d.id]}" alt="">`:d.art}</div><div class="ty${d.holy?' h2':''}"><span>${TY[d.type]}</span>${d.holy?' <i class="holy">· Sagrado</i>':''}</div><div class="tx" style="--tf:${txScale(d)}"><span class="txi">${desc(d)}</span></div></div>${o.price!=null?`<div class="price">🪙 ${o.price}</div>`:''}`;}
 
 /* ===================== ARTE (reciclada do Sixfold / Gemini) =====================
    Preencha ART com data-URIs base64 ou caminhos. Chaves ausentes caem para emoji/gradiente.
@@ -2925,11 +2926,11 @@ const D=[
 ['Neutro','Neutral','Нейтральное','無'],
 ['Remove o Escudo do alvo.','Remove the target\'s Block.','Снимает щит цели.','対象のシールドを除去する。'],
 ['Remove o Escudo de todos.','Remove Block from all enemies.','Снимает щит со всех врагов.','全敵のシールドを除去する。'],
-['Dano extra = Escudo removido.','Extra damage = Block removed.','Наносит доп. урон, равный снятому щиту.','除去したシールド分の追加ダメージを与える。'],
+['Dano extra = Escudo removido.','Extra damage = Block removed.','Доп. урон = снятый щит.','除去したシールド分の追加ダメージを与える。'],
 ['Gasta todo o Escudo.','Spends all your Block.','Поглощает весь ваш щит.','自分のシールドをすべて消費する。'],
-['Retém o Escudo.','Keep your Block.','Щит сохраняется на следующий ход.','シールドを次のターンに持ち越す。'],
-['Todos ganham {1} de Escudo.','All gain {1} Block.','Вы и союзники получаете {1} щита.','自分と味方がシールドを{1}得る。'],
-['Sacrifício: -{1}% vida máx.; dano ×1.5.','Sacrifice: -{1}% max HP; damage ×1.5.','Жертва: теряете {1}% макс. ЗДР; урон ×1.5.','犠牲：最大HPの{1}%を失い、ダメージ×1.5。'],
+['Retém o Escudo.','Keep your Block.','Щит не сгорает.','シールドを次のターンに持ち越す。'],
+['Todos ganham {1} de Escudo.','All gain {1} Block.','Все получают {1} щита.','自分と味方がシールドを{1}得る。'],
+['Sacrifício: -{1}% vida máx.; dano ×1.5.','Sacrifice: -{1}% max HP; damage ×1.5.','Жертва: −{1}% макс. ЗДР; урон ×1.5.','犠牲：最大HPの{1}%を失い、ダメージ×1.5。'],
 ['Poder: retém +25% do Escudo no próximo turno.','Power: keep +25% of your Block next turn.','Сила духа: +25% щита сохраняется на следующий ход.','パワー: シールドを次のターンに+25%持ち越す。'],
 ['Poder: início do turno, todos ganham {1} de Escudo.','Power: at turn start, all gain {1} Block.','Сила духа: в начале хода вы и союзники получаете {1} щита.','パワー: ターン開始時、自分と味方がシールドを{1}得る。'],
 ['Dano = seu Escudo ×{1}.','Damage = your Block ×{1}.','Наносит урон, равный щиту ×{1}.','自分のシールド×{1}のダメージを与える。'],
@@ -3261,6 +3262,8 @@ const D=[
 ['Causa {1} de dano em todos.','Deal {1} damage to all.','Наносит {1} урона всем.','全体に{1}ダメージを与える。'],
 ['Causa {1}×{2} de dano em todos.','Deal {1}×{2} damage to all.','Наносит {1}×{2} урона всем.','全体に{1}×{2}ダメージを与える。'],
 ['Ganha {1} de Escudo.','Gain {1} Block.','Даёт {1} щита.','シールドを{1}得る。'],
+['Aplica {1} Fraqueza e {2} Vulnerável.','Apply {1} Weak and {2} Vulnerable.','+{1} слабости и +{2} уязвимости.','弱体{1}と脆弱{2}を与える。'],
+['Aplica {1} Fraqueza e {2} Vulnerável em todos.','Apply {1} Weak and {2} Vulnerable to all.','Всем: +{1} слабости и +{2} уязвимости.','全体に弱体{1}と脆弱{2}を与える。'],
 ['Aplica {1} Fraqueza.','Apply {1} Weak.','Накладывает {1} слабости.','弱体を{1}与える。'],
 ['Aplica {1} Fraqueza em todos.','Apply {1} Weak to all.','Накладывает {1} слабости на всех.','全体に弱体を{1}与える。'],
 ['Aplica {1} Vulnerável.','Apply {1} Vulnerable.','Накладывает {1} уязвимости.','脆弱を{1}与える。'],
