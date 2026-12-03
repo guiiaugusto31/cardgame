@@ -869,6 +869,7 @@ body[data-cls=g] #top{--ca:#c79a55}body[data-cls=m] #top{--ca:#7fc8ff}body[data-
 #cut{position:fixed;inset:0;z-index:9000;background:#000;cursor:pointer;overflow:hidden;animation:cutin .5s ease}
 #cut.out{animation:cutout .35s ease forwards}
 @keyframes cutin{from{opacity:0}}@keyframes cutout{to{opacity:0}}
+#cut .cvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}#cut .cvid.on{opacity:1}
 #cut .cbg{position:absolute;inset:-6%;background:center/cover no-repeat;animation:kb2 14s ease-in-out forwards;filter:saturate(1.05)}
 @keyframes kb2{from{transform:scale(1.03) translate(0,0)}to{transform:scale(1.15) translate(var(--kx),var(--ky))}}
 #cut .cbg.fx-shake{animation:kb2 14s ease-in-out forwards,cshk .7s .1s ease-out 2}
@@ -1687,9 +1688,9 @@ const CUTS={
 };
 
 CUTS.abertura=[
- {img:'cut_fogueira',fx:'fire',who:'???',t:'Olha só... que pena.'},
- {img:'cut_fogueira',fx:'fire',who:'???',t:'Essa pobre criatura amaldiçoada... e nem tem ciência do que carrega.'},
- {img:'cut_fogueira',fx:'fire',who:'???',t:'Diga, criatura. Como você se chama?',input:1},
+ {img:'cut_fogueira',fx:'fire',who:'???',vid:'A1',t:'Olha só... que pena.'},
+ {img:'cut_fogueira',fx:'fire',who:'???',vid:'A1',t:'Essa pobre criatura amaldiçoada... e nem tem ciência do que carrega.'},
+ {img:'cut_fogueira',fx:'fire',who:'???',vid:'A2',vloop:'A2L',t:'Diga, criatura. Como você se chama?',input:1},
  {img:'cut_fogueira',fx:'fire',who:'???',t:'{nick}... E qual era a sua profissão, antes de tudo isto?',pick:1},
  {img:'cut_fogueira',fx:'fire',who:'???',mirror:1,t:'Pobre {cls}... que criatura mais amaldiçoada.'},
  {img:'cut_torre',who:'???',t:'Suba a torre, {nick}. Lá no alto, talvez alguém acabe com o seu sofrimento.'}];
@@ -1769,6 +1770,14 @@ function cutVoiceSrc(key,i,p){if(!key||!p||MUTE||location.protocol==='file:')ret
 function cutVoiceGet(src){let a=VOZPRE[src];if(!a){a=new Audio();a.preload='auto';a.onerror=()=>{VOZMISS[src]=1;};a.src=src;VOZPRE[src]=a;}return a;}
 function cutVoice(key,i,p){try{if(CUTA){CUTA.pause();CUTA=null;}const src=cutVoiceSrc(key,i,p);if(!src)return;const a=cutVoiceGet(src);delete VOZPRE[src];a.currentTime=0;a.volume=Math.min(1,(VOL.sfx/100)*1.1);CUTA=a;a.play().catch(()=>{});
  const P=CUTS[key],q=P&&P[i+1];const ns=q&&cutVoiceSrc(key,i+1,q);if(ns)cutVoiceGet(ns);}catch(e){}}
+function cutVid(el,p){try{const old=el._vid;if(!p.vid||location.protocol==='file:'||window.FAST||VIDOFF){if(old){old.n.pause();old.n.remove();el._vid=null;}return;}
+ let v=old&&old.id===p.vid?old.n:null;if(old&&!v){old.n.pause();old.n.remove();}
+ if(!v){v=document.createElement('video');v.className='cvid';v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.src='cena/'+p.vid+'.mp4';
+  v.onerror=()=>{VIDOFF=VIDOFF||0;v.remove();if(el._vid&&el._vid.n===v)el._vid=null;};
+  if(p.vloop){v.onended=()=>{v.loop=true;v.src='cena/'+p.vloop+'.mp4';v.play().catch(()=>{});};}
+  v.onloadeddata=()=>v.classList.add('on');v.play().catch(()=>{});el._vid={id:p.vid,n:v};}
+ const bg=el.querySelector('.cbg');if(bg&&bg.nextSibling!==v)bg.after(v);}catch(e){}}
+let VIDOFF=false;
 function cutFmt(x){return T(x).replace(/\{nick\}/g,CUTV.nick||'').replace(/\{cls\}/g,CUTV.cls||'');}
 function cutGo(key,then,vars){Object.assign(CUTV,vars||{});return playCut(key,then);}
 function playCut(key,then){const P=CUTS[key];const must=P&&P.some(p=>p.input||p.pick||p.choice);if(G)(G.cutsSeen=G.cutsSeen||{})[key]=1;if(!P||!P.length||(!CUTV.replay&&!must&&(!cutsOn()||window.FAST))||(G&&G.mp)){then&&then(CUTV);return;}cutSeenMark(key);CSND.start();
@@ -1783,6 +1792,7 @@ function playCut(key,then){const P=CUTS[key];const must=P&&P.some(p=>p.input||p.
   el.className=(p.input||p.pick||p.choice)?'ask':'';
   el.innerHTML=`<div class="cbg fx-${fx}" style="background-image:url(${bg});--kx:${kx};--ky:${ky}"></div><div class="cfog"></div>${fx==='fire'?'<div class="cflk"></div>':''}${fig?`<img class="cboss${p.mirror?' cmir':''}${p.fade?' csmoke':''}" src="${fig}" alt="">`:''}${p.fade?'<div class="csmk"></div>':''}<div class="cvig"></div>
    <div class="cbox">${who?`<b class="cwho">${who}</b>`:''}<p class="ctx${p.boss||p.mirror?' q':''}"></p>${extra}${extra?'':'<span class="cnext">▶</span>'}</div>${p.input||p.pick||p.choice?'':`<button class="cskip"><i></i><span>${T('Segure para pular')} ⏭</span></button>`}<div class="cdots">${P.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div>`;
+  cutVid(el,p);
   const t=el.querySelector('.ctx');let n=0;clearInterval(el._ty);el._done=false;el._ty=setInterval(()=>{n+=2;t.textContent=txt.slice(0,n);if(n>=txt.length){clearInterval(el._ty);el._done=true;}},22);
   if(p.input){const inp=el.querySelector('#cutIn');setTimeout(()=>inp.focus(),50);const ok=()=>{let v=pjEsc((inp.value||'').trim()).slice(0,16);if(!v){inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),400);return;}CUTV.nick=v;next();};
    el.querySelector('#cutOk').onclick=e=>{e.stopPropagation();ok();};inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ok();};inp.onclick=e=>e.stopPropagation();}
@@ -1795,7 +1805,7 @@ function playCut(key,then){const P=CUTS[key];const must=P&&P.some(p=>p.input||p.
  const next=()=>{i++;if(i>=P.length)return cutEnd();draw();};
  el.onclick=()=>{const p=P[i];if(!p||!CUTNOW||CUTNOW.el!==el)return;if(!el._done){clearInterval(el._ty);el.querySelector('.ctx').textContent=cutFmt(p.t);el._done=true;return;}if(p.input||p.pick||p.choice)return;next();};
  draw();}
-function cutEnd(){cutVoice();CSND.stop();const c=CUTNOW;if(!c)return;CUTNOW=null;clearInterval(c.el._ty);c.el.classList.add('out');setTimeout(()=>c.el.remove(),350);c.then&&c.then(CUTV);}
+function cutEnd(){cutVoice();CSND.stop();const c=CUTNOW;if(!c)return;CUTNOW=null;try{if(c.el._vid){c.el._vid.n.pause();}}catch(e){}clearInterval(c.el._ty);c.el.classList.add('out');setTimeout(()=>c.el.remove(),350);c.then&&c.then(CUTV);}
 (function(){let t=null;addEventListener('keydown',e=>{if(e.key!=='Escape'||!CUTNOW||e.repeat)return;if(CUTNOW.el.classList.contains('ask'))return;const sk=CUTNOW.el.querySelector('.cskip');sk&&sk.classList.add('hold');t=setTimeout(()=>{sk&&sk.classList.remove('hold');cutEnd();},750);});addEventListener('keyup',e=>{if(e.key!=='Escape')return;clearTimeout(t);const sk=CUTNOW&&CUTNOW.el.querySelector('.cskip');sk&&sk.classList.remove('hold');});})();
 /* ===================== HISTÓRIA: o espelho ===================== */
 const MIDCH=()=>Math.ceil(CH.length/2)-1,FINCH=()=>CH.length-1;
