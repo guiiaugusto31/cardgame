@@ -1891,7 +1891,7 @@ function newRun(k,mp,at,daily,pj){
  RNG=null;G={mp:mp?{...mp}:null,k,p:{hp:CLS[k].hp,mhp:CLS[k].hp,blk:0,str:0,weak:0,vuln:0,fresh:{weak:0,vuln:0},pw:{ritual:0,plated:0,insight:0,keep:0,halo:0,leve:0,spikeblk:0,rage:0,regen:0,vamp:0}},
   gold:60,deck:(CLS[k].start||CLS[k].deck).map(id=>({id,u:false})),relics:[],ch:0,room:0,doors:[],hard:false,upUsed:false,fx:[],vfx:[],c:null,removed:0,nodeN:0};
  if(daily&&!mp){G.daily={seed:dSeed()};reseed('start');}
- if(pj&&pj.tut&&!mp){G.pj=pj.id;G.tut={s:0};G.deck=NEUT.map(id=>({id,u:false}));G.p.hp=G.p.mhp=70;return tutIntro();}
+ if(pj&&pj.tut&&!mp){G.pj=pj.id;G.tut={s:0,solo:!!pj.solo};G.deck=NEUT.map(id=>({id,u:false}));G.p.hp=G.p.mhp=70;return tutIntro();}
  if(pj&&!mp){G.pj=pj.id;if(pj.snap){Object.assign(G,JSON.parse(JSON.stringify(pj.snap)));G.c=null;G.fx=[];G.vfx=[];if(G.doors&&G.doors.length)return gate(showDoors);return chapterIntro();}}
  if(at&&at.room>0){G.ch=at.ch;G.room=at.room;gate(genDoors);}else{if(at)G.ch=at.ch;chapterIntro();}
 }
@@ -1910,7 +1910,9 @@ function tutAdv(k){const T=G&&G.tut;if(!T)return;if(T.s===0&&k==='atk')T.s=1;els
 function tutHint(){let o=document.getElementById('tuth');if(!(G&&G.tut&&G.c&&!G.c.over)){if(o)o.remove();return;}
  if(!o){o=document.createElement('div');o.id='tuth';o.style.cssText='position:fixed;top:58px;left:50%;transform:translateX(-50%);max-width:min(600px,92vw);z-index:9500;pointer-events:none;background:#0b101bee;border:2px solid #e0a82e;border-radius:12px;padding:10px 16px;color:#fff;font-size:15px;line-height:1.35;text-align:center;box-shadow:0 6px 22px #000b';document.body.appendChild(o);}
  o.textContent=tx(TUTT[Math.min(G.tut.s,3)]);}
+function tutSolo(){newRun('g',null,null,false,{id:null,tut:true,solo:true});}
 function tutDone(){const o=document.getElementById('tuth');if(o)o.remove();G.c=null;sfx('win');
+ if(G.tut&&G.tut.solo)return show(`<div class="center"><h2>🎓 Treino concluído!</h2><p style="max-width:560px">Você aprendeu o básico do combate. Volte ao menu e comece a Campanha quando quiser, ou repita o treino.</p><div class="row"><button class="btn gold" onclick="window.title()">Voltar ao menu</button><button class="btn" onclick="tutSolo()">Repetir treino</button></div></div>`,'bg_map');
  show(`<div class="center"><h2>🎓 Treino concluído!</h2><p style="max-width:560px">Agora escolha a sua primeira classe. Você recebe 5 cartas fixas dela e novas cartas da classe depois de cada combate. No meio da campanha ela evolui para uma segunda classe.</p>
  <div class="row">${CLS1.map(x=>`<div style="background:#161a2b;border:2px solid ${x.ok?'#6a58c8':'#3a3a4a'};border-radius:12px;padding:16px;width:210px;${x.ok?'cursor:pointer':'opacity:.55'}" ${x.ok?`onclick="classPick('${x.k}')"`:''}><div style="font-size:54px">${x.e}</div><h3>${x.n}</h3>${x.ok?`<p class="tag">Veio: ${CLS[x.k].v}</p><p class="tag">❤️ ${CLS[x.k].hp} HP<br>${CLS[x.k].d}</p><div style="zoom:.42;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;pointer-events:none;margin-top:6px">${CLS[x.k].start.slice(10).map(id=>cardHTML({id,u:false},{cls:'noh'})).join('')}</div>`:`<p class="tag">${x.d}</p><p class="tag"><b>Em breve</b></p>`}</div>`).join('')}</div></div>`,'bg_map');}
 const CLS1=[{k:'gu',n:'Guerreiro',e:'⚔️',d:'Ataque e bloqueio equilibrados, ideal para aprender.',ok:true},{k:'g',n:'Paladino',e:'🛡️',ok:true},{k:'lt',n:'Lutador',e:'👊',d:'Fúria e agarrar: golpes múltiplos e Força ao apanhar.',ok:true},{k:'m',n:'Mago Arcano',e:'🔮',ok:true},{k:'gt',n:'Gatuno',e:'🗡️',d:'Cartas baratas, combos e golpe furtivo.',ok:true}];
@@ -2224,6 +2226,7 @@ function title(){G=null;closeModal();const b=best();
  <button class="btn mbtn" onclick="dailyMenu()">📅 Run diária</button>
  <button class="btn mbtn" onclick="olMenu()">🌐 Online</button>
  <button class="btn mbtn" onclick="howTo()">📖 Como jogar</button>
+ <button class="btn mbtn" onclick="tutSolo()">🎓 Tutorial</button>
  <button class="btn optb" onclick="optMenu()">⚙️ Opções</button></div>`,'bg_menu');}
 function optMenu(){modal(`<div class="cpanel"><h2>Opções</h2><div><p class="tag">Idioma</p><div class="langs" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${langBtns()}</div></div><div>${soundBtn()}</div><button class="btn" style="width:240px" onclick="compView('c')">📖 Compêndio</button><button class="btn" style="width:240px" onclick="cutGallery()">🎞️ Ecos (cenas)</button><button class="btn" style="width:240px" onclick="achView()">🏅 Conquistas</button><button class="btn" style="width:240px" onclick="histView()">📜 Histórico de jornadas</button><button class="btn gold" style="width:240px" onclick="closeModal()">Fechar</button></div>`);$('#modal').dataset.menu='opt';}
 function heroSelect(){show(`<div class="center"><h2>Escolha seu herói</h2><div class="row">${Object.keys(CLS).map(k=>`<div style="background:#161a2b;border:2px solid #6a58c8;border-radius:12px;padding:16px;width:200px;cursor:pointer" onclick="newRun('${k}')">
@@ -3239,6 +3242,10 @@ const D=[
 ['Novo jogo','New game','Новая игра','ニューゲーム'],
 ['Como jogar','How to play','Как играть','遊び方'],
 ['📖 Como jogar','📖 How to play','📖 Как играть','📖 遊び方'],
+['🎓 Tutorial','🎓 Tutorial','🎓 Обучение','🎓 チュートリアル'],
+['Você aprendeu o básico do combate. Volte ao menu e comece a Campanha quando quiser, ou repita o treino.','You learned the combat basics. Go back to the menu and start the Campaign whenever you like, or repeat the training.','Вы освоили основы боя. Вернитесь в меню и начните кампанию, когда захотите, или повторите обучение.','戦闘の基本を学びました。メニューに戻り、好きなときにキャンペーンを始めるか、訓練をもう一度行えます。'],
+['Repetir treino','Repeat training','Повторить обучение','訓練をもう一度'],
+['Voltar ao menu','Back to menu','Назад в меню','メニューに戻る'],
 ['Idioma','Language','Язык','言語'],
 ['🎵 Música: ligada','🎵 Music: on','🎵 Музыка: вкл.','🎵 音楽: オン'],
 ['🎵 Música: desligada','🎵 Music: off','🎵 Музыка: выкл.','🎵 音楽: オフ'],

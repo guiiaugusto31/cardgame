@@ -7,9 +7,24 @@ const DATA_FILE=process.env.DATA_FILE||path.join(__dirname,'data.json');
 const MAX_ROOM=10;
 let DB={players:{}};
 try{DB=JSON.parse(fs.readFileSync(DATA_FILE,'utf8'));for(const k in DB.players){const n=String((DB.players[k]||{}).name||'').toLowerCase();if(n==='testeclaude')delete DB.players[k];}}catch(e){}
+/* persistência: Postgres (DATABASE_URL, ex.: Neon) com data.json como reserva */
+let PG=null;
+const DBREADY=(async()=>{
+ if(!process.env.DATABASE_URL)return;
+ try{
+  const {Pool}=require('pg');
+  PG=new Pool({connectionString:process.env.DATABASE_URL,ssl:{rejectUnauthorized:false},max:3,connectionTimeoutMillis:15000});
+  await PG.query('CREATE TABLE IF NOT EXISTS kv(id text PRIMARY KEY, data jsonb NOT NULL, updated_at timestamptz NOT NULL DEFAULT now())');
+  const r=await PG.query("SELECT data FROM kv WHERE id='db'");
+  if(r.rows.length){DB=r.rows[0].data;if(!DB.players)DB.players={};console.log('DB carregado do Postgres: '+Object.keys(DB.players).length+' jogadores');}
+  else{await PG.query("INSERT INTO kv(id,data) VALUES('db',$1)",[JSON.stringify(DB)]);console.log('Postgres: registro inicial criado');}
+ }catch(e){console.error('Postgres indisponível, usando data.json:',e.message);PG=null;}
+})();
 let dirty=false;
-const save=()=>{if(!dirty)return;dirty=false;try{fs.writeFileSync(DATA_FILE+'.tmp',JSON.stringify(DB));fs.renameSync(DATA_FILE+'.tmp',DATA_FILE);}catch(e){console.error('save',e.message);}};
-setInterval(save,5000);process.on('SIGTERM',()=>{save();process.exit(0);});
+const save=async()=>{if(!dirty)return;dirty=false;const js=JSON.stringify(DB);
+ try{fs.writeFileSync(DATA_FILE+'.tmp',js);fs.renameSync(DATA_FILE+'.tmp',DATA_FILE);}catch(e){console.error('save',e.message);}
+ if(PG){try{await PG.query("INSERT INTO kv(id,data,updated_at) VALUES('db',$1,now()) ON CONFLICT(id) DO UPDATE SET data=EXCLUDED.data,updated_at=now()",[js]);}catch(e){dirty=true;console.error('save pg',e.message);}}};
+setInterval(save,5000);process.on('SIGTERM',()=>{Promise.race([save(),new Promise(r=>setTimeout(r,4000))]).finally(()=>process.exit(0));});
 const touch=()=>{dirty=true;};
 
 /* dificuldade conforme o tamanho da sala */
@@ -224,5 +239,5 @@ wss.on('connection',ws=>{
   else leave(c);});
 });
 setInterval(()=>{wss.clients.forEach(ws=>{const c=clients.get(ws);if(c&&!c.alive){ws.terminate();return;}if(c)c.alive=false;ws.ping();});},20000);
-server.listen(PORT,()=>console.log('Masmorra dos Ecos server na porta '+PORT));
+DBREADY.then(()=>server.listen(PORT,()=>console.log('Masmorra dos Ecos server na porta '+PORT)));
 module.exports={diff};
